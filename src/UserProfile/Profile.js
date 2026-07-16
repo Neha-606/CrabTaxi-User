@@ -1,283 +1,602 @@
-import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
-import React, { useContext, useEffect, useState } from 'react'
-import Icon from "react-native-vector-icons/Ionicons";
-import { AuthContext } from "../context/AuthContext";
-import DateTimePicker from '@react-native-community/datetimepicker';
+import React, { useEffect, useState, useContext } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TextInput,
+  TouchableOpacity,
+  Alert,
+  Image,
+  ScrollView,
+} from 'react-native';
 
-export default function Profile({ }) {
-  const { user, setUser } = useContext(AuthContext)
-  useEffect( () => {
-    setName(user);
-  }, [])
+import Icon from 'react-native-vector-icons/Ionicons';
+import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
+import { ThemeContext } from '../Theme/ThemeContext';
+import { updateRiderProfile, getRiderProfile } from '../api/rideApi';
 
-  const [name, setName] = useState('')
-  const [gender, setGender] = useState('')
-  const [phone, setPhone] = useState('')
-  const [email, setEmail] = useState('')
-  const [dob, setDob] = useState('')
-  const [language, setLanguage] = useState('')
+import {
+  changeFullname,
+  changeGender,
+  changeAvatar,
+  changeEmail,
+  changePhoneNumber,
+} from '../api/profileApi';
 
-  const [nameError, setNameError] = useState('')
-  const [genderError, setGenderError] = useState('')
-  const [phoneError, setPhoneError] = useState('')
-  const [emailError, setEmailError] = useState('')
-  const [dobError, setDobError] = useState('')
-  const [languageError, setLanguageError] = useState('')
+export default function Profile() {
+  const { theme } = useContext(ThemeContext);
+  const navigation = useNavigation();
+  const [name, setName] = useState('');
+  const [gender, setGender] = useState('');
 
-  const [date, setDate] = useState(new Date());
-const [showPicker, setShowPicker] = useState(false);
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
 
-  const validatePhone = (phone) => {
-    const regex = /^[0-9]{10}$/;
-    return regex.test(phone);
-  }
-  const validateEmail = (email) => {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  };
-  const handleSave = () => {
+  const [avatar, setAvatar] = useState(null);
 
-    let valid = true;
+  const [loading, setLoading] = useState(false);
 
-    if (!name) {
-      setNameError('This field is required');
-      valid = false
-    } else {
-      setNameError('')
-    }
-    if (!gender) {
-      setGenderError('This field is required');
-      valid = false
-    } else {
-      setGenderError('')
-    }
-    if (!phone) {
-      setPhoneError("This field is required");
-      valid = false;
-    } else if (!validatePhone(phone)) {
-      setPhoneError("Invalid phone number");
-      valid = false;
-    } else {
-      setPhoneError("");
-    }
-    if (!email) {
-      setEmailError("This field is required");
-      valid = false;
-    } else if (!validateEmail(email)) {
-      setEmailError("Invalid email format");
-      valid = false;
-    } else {
-      setEmailError("");
-    }
-    if (!dob) {
-      setDobError('This field is required');
-      valid = false
-    } else {
-      setDobError('')
-    }
-    if (!language) {
-      setLanguageError('This field is required');
-      valid = false
-    } else {
-      setLanguageError('')
-    }
-    if (!valid) {
-      return;
-    }
-    setUser(name);
+  const [isEditing, setIsEditing] = useState(false);
+  const [profileCreated, setProfileCreated] = useState(false);
 
-    setName('');
-    setDob('');
-    setEmail('');
-    setGender('');
-    setLanguage('');
-    setPhone('');
+  const [oldName, setOldName] = useState('');
+  const [oldGender, setOldGender] = useState('');
+  const [oldEmail, setOldEmail] = useState('');
+  const [oldPhone, setOldPhone] = useState('');
 
-    Alert.alert('Profile Updated')
-  }
-  return (
-    <ScrollView>
-      <View style={styles.container}>
-        <Text style={styles.heading}>PROFILE</Text>
+  // FETCH PROFILE
+  const fetchProfile = async () => {
+    try {
+      const res = await getRiderProfile();
 
-        <View style={styles.profileBox}>
-          <Icon name="person-outline" style={styles.icon} />
+      // console.log('PROFILE RESPONSE:', res);
 
-          <Text style={styles.username}>{user}</Text>
-        </View>
+      const userData = res?.data?.[0];
 
-        <View>
-          <Text style={styles.label}>Name</Text>
-          <TextInput style={[styles.inputText, nameError ? styles.errorInput : null]}
-            placeholder='Enter Name'
-            value={name}
-            onChangeText={(text) => {
-              setName(text);
-              setNameError("");
-            }}
-          ></TextInput>
-          {nameError ? (
-            <Text style={styles.errorText}>{nameError}</Text>
-          ) : null}
-        </View>
+      if (!userData) return;
 
+      // Auth user data
+      setPhone(userData.phoneNumber || '');
+      setEmail(userData.email || '');
 
-        <View>
-          <Text style={styles.label}>Gender</Text>
-          <TextInput style={[styles.inputText, genderError ? styles.errorInput : null]}
-            placeholder='Enter gender'
-            value={gender}
-            onChangeText={(text) => {
-              setGender(text);
-              setGenderError("");
-            }}
-          ></TextInput>
-          {genderError ? (
-            <Text style={styles.errorText}>{genderError}</Text>
-          ) : null}
-        </View>
-        <View>
-          <Text style={styles.label}>Phone No.</Text>
-          <TextInput style={[styles.inputText, phoneError ? styles.errorInput : null]}
-            placeholder='Enter phone number'
-            value={phone}
-            onChangeText={(text) => {
-              setPhone(text);
-              setPhoneError("");
-            }}
-            keyboardType="number-pad"
-          ></TextInput>
-          {phoneError ? (
-            <Text style={styles.errorText}>{phoneError}</Text>
-          ) : null}
-        </View>
-        <View>
-          <Text style={styles.label}>E-mail</Text>
-          <TextInput style={[styles.inputText, emailError ? styles.errorInput : null]}
-            placeholder='Enter Email'
-            value={email}
-            onChangeText={(text) => {
-              setEmail(text);
-              setEmailError("");
-            }}
-          ></TextInput>
-          {emailError ? (
-            <Text style={styles.errorText}>{emailError}</Text>
-          ) : null}
-        </View>
-        <View>
-          <Text style={styles.label}>DOB</Text>
-          <TouchableOpacity onPress={() => setShowPicker(true)}>
-  <TextInput
-    style={[styles.inputText, dobError ? styles.errorInput : null]}
-    placeholder="Select DOB"
-    value={dob}
-    editable={false}   // prevents keyboard
-  />
-</TouchableOpacity>
+      setOldPhone(userData.phoneNumber || '');
+      setOldEmail(userData.email || '');
 
-{showPicker && (
-  <DateTimePicker
-    value={date}
-    mode="date"
-    display="default"
-    maximumDate={new Date()} // prevents future date
-    onChange={(event, selectedDate) => {
-      setShowPicker(false);
-      if (selectedDate) {
-        setDate(selectedDate);
-        setDob(selectedDate.toLocaleDateString());
-        setDobError("");
+      // Check whether rider profile exists
+      if (userData.riderProfile) {
+        setProfileCreated(true);
+        setIsEditing(false);
+
+        setName(userData.riderProfile.fullname || '');
+        setGender(userData.riderProfile.gender || '');
+
+        setOldName(userData.riderProfile.fullname || '');
+        setOldGender(userData.riderProfile.gender || '');
+
+        if (userData.riderProfile.userAvatar) {
+          setAvatar({
+            uri: userData.riderProfile.userAvatar,
+          });
+        } else {
+          setAvatar(null);
+        }
+      } else {
+        // First time user (profile not created)
+        setProfileCreated(false);
+        setIsEditing(true);
+
+        setName('');
+        setGender('');
+
+        setOldName('');
+        setOldGender('');
+
+        setAvatar(null);
       }
-    }}
-  />
-)}
-          {dobError ? (
-            <Text style={styles.errorText}>{dobError}</Text>
-          ) : null}
-        </View>
-        <View>
-          <Text style={styles.label}>Language</Text>
-          <TextInput style={[styles.inputText, languageError ? styles.errorInput : null]}
-            placeholder='Enter Language'
-            value={language}
-            onChangeText={(text) => {
-              setLanguage(text);
-              setLanguageError("");
+    } catch (error) {
+      // console.log(
+      //   'FETCH PROFILE ERROR:',
+      //   error.response?.data || error.message,
+      // );
+    }
+  };
+
+  useEffect(() => {
+    fetchProfile();
+  }, []);
+
+  // CAMERA / GALLERY
+  const openImagePicker = () => {
+    Alert.alert(
+      'Choose Option',
+
+      'Select image source',
+
+      [
+        {
+          text: 'Camera',
+
+          onPress: () => {
+            launchCamera(
+              {
+                mediaType: 'photo',
+                quality: 0.8,
+              },
+
+              response => {
+                if (response.didCancel) return;
+
+                if (response.assets?.length > 0) {
+                  setAvatar(response.assets[0]);
+                }
+              },
+            );
+          },
+        },
+
+        {
+          text: 'Gallery',
+
+          onPress: () => {
+            launchImageLibrary(
+              {
+                mediaType: 'photo',
+                quality: 0.8,
+              },
+
+              response => {
+                if (response.didCancel) return;
+
+                if (response.assets?.length > 0) {
+                  setAvatar(response.assets[0]);
+                }
+              },
+            );
+          },
+        },
+
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+      ],
+    );
+  };
+
+  // SAVE PROFILE
+  const handleSave = async () => {
+    try {
+      // Validation
+      if (!name.trim()) {
+        Alert.alert('Error', 'Please enter your full name.');
+        return;
+      }
+
+      if (!gender) {
+        Alert.alert('Error', 'Please select your gender.');
+        return;
+      }
+
+      // Avatar required only while creating profile
+      if (!profileCreated && !avatar) {
+        Alert.alert('Error', 'Please upload a profile photo.');
+        return;
+      }
+
+      // Phone validation
+      if (phone !== oldPhone && phone.trim().length < 10) {
+        Alert.alert('Error', 'Please enter a valid phone number.');
+        return;
+      }
+
+      // Email validation
+      if (email !== oldEmail && !/\S+@\S+\.\S+/.test(email)) {
+        Alert.alert('Error', 'Please enter a valid email.');
+        return;
+      }
+
+      // Nothing changed
+      if (
+        profileCreated &&
+        name.trim() === oldName.trim() &&
+        gender === oldGender &&
+        phone.trim() === oldPhone.trim() &&
+        email.trim() === oldEmail.trim() &&
+        (!avatar || avatar.uri.startsWith('http'))
+      ) {
+        Alert.alert('Info', 'No changes to save.');
+        return;
+      }
+
+      setLoading(true);
+
+      // ==========================
+      // CREATE PROFILE
+      // ==========================
+      if (!profileCreated) {
+        const formData = new FormData();
+
+        formData.append('fullname', name.trim());
+        formData.append('gender', gender);
+
+        if (avatar) {
+          formData.append('userAvatar', {
+            uri: avatar.uri,
+            name: avatar.fileName || 'profile.jpg',
+            type: avatar.type || 'image/jpeg',
+          });
+        }
+
+        await updateRiderProfile(formData);
+      } else {
+        // ==========================
+        // UPDATE ONLY CHANGED FIELDS
+        // ==========================
+
+        if (name.trim() !== oldName.trim()) {
+          await changeFullname({
+            newFullname: name.trim(),
+          });
+        }
+
+        if (gender !== oldGender) {
+          await changeGender({
+            newGender: gender,
+          });
+        }
+
+        if (phone.trim() !== oldPhone.trim()) {
+          await changePhoneNumber({
+            oldPhoneNumber: oldPhone,
+            newPhoneNumber: phone.trim(),
+          });
+        }
+
+        if (email.trim() !== oldEmail.trim()) {
+          await changeEmail({
+            oldEmail,
+            newEmail: email.trim(),
+          });
+        }
+
+        if (avatar && avatar.uri && !avatar.uri.startsWith('http')) {
+          const formData = new FormData();
+
+          formData.append('newAvatar', {
+            uri: avatar.uri,
+            name: avatar.fileName || 'avatar.jpg',
+            type: avatar.type || 'image/jpeg',
+          });
+
+          await changeAvatar(formData);
+        }
+      }
+
+      await fetchProfile();
+
+      setIsEditing(false);
+
+      Alert.alert(
+        'Success',
+        profileCreated
+          ? 'Profile updated successfully.'
+          : 'Profile created successfully.',
+      );
+    } catch (err) {
+      // console.log('PROFILE UPDATE ERROR:', err.response?.data || err.message);
+
+      Alert.alert(
+        'Error',
+        err.response?.data?.message || 'Profile update failed.',
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <ScrollView
+      style={[
+        styles.container,
+        {
+          backgroundColor: theme.background,
+        },
+      ]}
+    >
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          marginBottom: 25,
+        }}
+      >
+        {/* Back Button */}
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Icon name="arrow-back" size={28} color={theme.primary} />
+        </TouchableOpacity>
+
+        {/* Title */}
+        <Text
+          style={{
+            fontSize: 28,
+            fontWeight: '700',
+            color: theme.primary,
+          }}
+        >
+          My Profile
+        </Text>
+
+        {/* Edit Button */}
+        {profileCreated ? (
+          <TouchableOpacity onPress={() => setIsEditing(true)}>
+            <Icon name="create-outline" size={28} color={theme.primary} />
+          </TouchableOpacity>
+        ) : (
+          <View style={{ width: 28 }} />
+        )}
+      </View>
+      {/* IMAGE */}
+      <TouchableOpacity
+        style={styles.imageContainer}
+        disabled={!isEditing}
+        onPress={openImagePicker}
+      >
+        {avatar ? (
+          <Image source={{ uri: avatar.uri }} style={styles.avatar} />
+        ) : (
+          <View
+            style={[
+              styles.placeholder,
+              {
+                borderColor: theme.primary,
+              },
+            ]}
+          >
+            <Icon name="camera" size={40} color={theme.primary} />
+          </View>
+        )}
+      </TouchableOpacity>
+
+      <Text style={[styles.uploadText, { color: theme.text }]}>
+        Upload Profile Photo
+      </Text>
+
+      {/* NAME */}
+      <Text style={[styles.label, { color: theme.text }]}>Full Name</Text>
+
+      <TextInput
+        value={name}
+        editable={isEditing}
+        onChangeText={setName}
+        placeholder="Enter full name"
+        placeholderTextColor="#888"
+        style={[
+          styles.input,
+          {
+            borderColor: theme.primary,
+            color: theme.text,
+          },
+        ]}
+      />
+
+      {/* GENDER */}
+      <Text style={[styles.label, { color: theme.text }]}>Gender</Text>
+
+      <View style={styles.genderRow}>
+        <TouchableOpacity
+          disabled={!isEditing}
+          style={styles.genderBtn}
+          onPress={() => setGender('MALE')}
+        >
+          <Icon
+            name={gender === 'MALE' ? 'radio-button-on' : 'radio-button-off'}
+            size={22}
+            color={theme.primary}
+          />
+
+          <Text
+            style={{
+              color: theme.text,
+              marginLeft: 5,
             }}
-          ></TextInput>
-          {languageError ? (
-            <Text style={styles.errorText}>{languageError}</Text>
-          ) : null}
-        </View>
-        <TouchableOpacity onPress={handleSave} style={styles.saveBtn}>
-          <Text style={styles.saveText}>Save</Text>
+          >
+            Male
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          disabled={!isEditing}
+          style={styles.genderBtn}
+          onPress={() => setGender('FEMALE')}
+        >
+          <Icon
+            name={gender === 'FEMALE' ? 'radio-button-on' : 'radio-button-off'}
+            size={22}
+            color={theme.primary}
+          />
+
+          <Text
+            style={{
+              color: theme.text,
+              marginLeft: 5,
+            }}
+          >
+            Female
+          </Text>
         </TouchableOpacity>
       </View>
+
+      {/* PHONE */}
+      <Text style={[styles.label, { color: theme.text }]}>Phone Number</Text>
+
+      <TextInput
+        value={phone}
+        editable={isEditing}
+        onChangeText={setPhone}
+        keyboardType="phone-pad"
+        placeholder="Enter phone number"
+        placeholderTextColor="#888"
+        style={[
+          styles.input,
+          {
+            borderColor: theme.primary,
+            color: isEditing ? theme.text : '#999',
+          },
+        ]}
+      />
+
+      {/* EMAIL */}
+      <Text style={[styles.label, { color: theme.text }]}>Email</Text>
+
+      <TextInput
+        value={email}
+        editable={isEditing}
+        onChangeText={setEmail}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        placeholder="Enter email"
+        placeholderTextColor="#888"
+        style={[
+          styles.input,
+          {
+            borderColor: theme.primary,
+            color: isEditing ? theme.text : '#999',
+          },
+        ]}
+      />
+
+      {/* SAVE */}
+      {isEditing && (
+        <View style={styles.buttonRow}>
+          <TouchableOpacity
+            style={[
+              styles.saveBtn,
+              styles.rowButton,
+              {
+                backgroundColor: '#00bf63',
+              },
+            ]}
+            onPress={handleSave}
+          >
+            <Text style={styles.saveText}>Save</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[
+              styles.saveBtn,
+              styles.rowButton,
+              {
+                backgroundColor: '#999',
+              },
+            ]}
+            onPress={() => {
+              fetchProfile();
+              setIsEditing(false);
+            }}
+          >
+            <Text style={styles.saveText}>Cancel</Text>
+          </TouchableOpacity>
+        </View>
+      )}
     </ScrollView>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#fff',
     flex: 1,
-    paddingVertical: 20,
-    paddingHorizontal: 20,
+    padding: 20,
   },
-  heading: {
+
+  imageContainer: {
+    alignItems: 'center',
+    marginTop: 10,
+  },
+
+  avatar: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+  },
+
+  placeholder: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    borderWidth: 2,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  uploadText: {
     textAlign: 'center',
-    color: '#00bf63',
-    fontWeight: 700,
-    fontSize: 20,
-    marginBottom: 8,
+    marginTop: 10,
+    marginBottom: 20,
   },
-  profileBox: {
+
+  label: {
+    fontSize: 16,
+    fontWeight: '600',
+    marginBottom: 8,
+    marginTop: 15,
+  },
+
+  input: {
+    borderWidth: 2,
+    borderRadius: 12,
+    paddingHorizontal: 15,
+    height: 55,
+    fontSize: 16,
+  },
+
+  genderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginTop: 10,
+  },
+
+  genderBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 10,
   },
-  icon: {
-    fontSize: 25,
-    borderWidth: 3,
-    padding: 10,
-    borderRadius: 50,
-    borderColor: '#00bf63'
-  },
-  username: {
-    fontSize: 30,
-    fontWeight: '700',
-    marginLeft: 20
-  },
-  label: {
-    fontSize: 18,
-    marginBottom: 8
-  },
-  inputText: {
-    borderWidth: 2,
-    borderColor: '#00bf63',
-    borderRadius: 10,
-    marginBottom: 10,
-    paddingHorizontal: 10,
-  },
+
   saveBtn: {
-    backgroundColor: '#00bf63',
-    borderRadius: 10,
-    marginTop: 10
+    height: 55,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 20,
   },
+
   saveText: {
-    textAlign: 'center',
-    fontSize: 20,
-    paddingVertical: 10,
-    fontWeight: '600'
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: '700',
   },
-  errorInput: {
-    borderColor: 'red',
+
+  buttonRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 20,
   },
-  errorText: {
-    color: 'red',
-    fontSize: 14,
-    marginTop: -10,
-    marginBottom: 15,
-    marginLeft: 5,
+
+  rowButton: {
+    flex: 1,
+    marginHorizontal: 5,
   },
-})
+
+  saveBtn: {
+    height: 55,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  saveText: {
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: '700',
+  },
+});

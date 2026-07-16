@@ -10,6 +10,8 @@ import PickupMap from '../RideInfo/PickupMap';
 import ShareOtp from '../RideInfo/ShareOtp';
 import RideCompleted from '../RideInfo/RideCompleted';
 import DriverTip from '../RideInfo/DriverTip'; 
+import RideMap from "../RideInfo/RideMap";
+import RatingScreen from "../RideInfo/RatingScreen"
 
 
 const Stack = createStackNavigator();
@@ -25,6 +27,8 @@ const HomeStackNavigator = () => {
             <Stack.Screen name="ShareOtp" component={ShareOtp}></Stack.Screen>
             <Stack.Screen name="RideCompleted" component={RideCompleted}></Stack.Screen>
             <Stack.Screen name="DriverTip" component={DriverTip}></Stack.Screen>
+            <Stack.Screen name="RideMap" component={RideMap}></Stack.Screen>
+            <Stack.Screen name="RatingScreen" component={RatingScreen}></Stack.Screen>
             
     </Stack.Navigator>
   )

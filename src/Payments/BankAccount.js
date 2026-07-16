@@ -1,4 +1,4 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useContext, useCallback } from 'react';
 import {
   View,
   Text,
@@ -10,6 +10,7 @@ import {
 import { setLastPaymentMethod } from '../utils/PaymentStore';
 import { ThemeContext } from '../Theme/ThemeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
+import { useFocusEffect } from '@react-navigation/native';
 
 export default function BankAccount({ navigation }) {
 
@@ -26,6 +27,25 @@ export default function BankAccount({ navigation }) {
   const [accountNumberError, setAccountNumberError] = useState('');
   const [transitNoError, setTransitNoError] = useState('');
   const [institutionNoError, setInstitutionNoError] = useState('');
+
+  const resetForm = () => {
+    setAccountNumber('');
+    setAccountNumberError('')
+    setBankName('');
+    setBankNameError('')
+    setHolderName('')
+    setHolderNameError('')
+    setInstitutionNo('')
+    setInstitutionNoError('')
+    setTransitNo('');
+    setTransitNoError('')
+  }
+
+  useFocusEffect( (
+    useCallback( () => {
+      resetForm();
+    }, [])
+  ))
 
   const handleProceed = () => {
     let valid = true;
@@ -65,8 +85,10 @@ export default function BankAccount({ navigation }) {
       return;
     }
 
-    setLastPaymentMethod('BankAccount');
+    // setLastPaymentMethod('BankAccount');
     Alert.alert("Account created successfully");
+
+    resetForm();
   };
 
   return (
@@ -113,6 +135,7 @@ export default function BankAccount({ navigation }) {
             setBankName(text);
             setBankNameError('');
           }}
+          value={bankName}
         />
 
         {bankNameError ? (
@@ -139,6 +162,7 @@ export default function BankAccount({ navigation }) {
             setHolderName(text);
             setHolderNameError('')
           }}
+          value={holderName}
         />
         {holderNameError ? (
           <Text style={styles.errorText}>
@@ -166,6 +190,7 @@ export default function BankAccount({ navigation }) {
             setAccountNumber(text);
             setAccountNumberError('')
           }}
+          value={accountNumber}
         />
         {accountNumberError ? (
           <Text style={styles.errorText}>
@@ -192,6 +217,7 @@ export default function BankAccount({ navigation }) {
             setTransitNo(text);
             setTransitNoError('')
           }}
+          value={transitNo}
         />
         {transitNoError ? (
           <Text style={styles.errorText}>
@@ -219,6 +245,7 @@ export default function BankAccount({ navigation }) {
             setInstitutionNo(text)
             setInstitutionNoError('')
           }}
+          value={institutionNo}
         />
         {institutionNoError ? (
           <Text style={styles.errorText}>

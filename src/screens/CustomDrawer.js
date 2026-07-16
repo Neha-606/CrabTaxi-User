@@ -1,36 +1,55 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
-import React, { useContext } from 'react'
-import Icon from 'react-native-vector-icons/Ionicons';
+import React, { useContext, useState, useEffect} from 'react'
+import Icon from 'react-native-vector-icons/MaterialIcons';
 import { ThemeContext } from '../Theme/ThemeContext';
-import { AuthContext } from "../context/AuthContext";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
 
 const CustomDrawer = ({ navigation }) => {
 
-   const { user, setUser } = useContext(AuthContext)
-
   const { theme, toggleTheme, isDark } = useContext(ThemeContext);
+  const [avatar, setAvatar] = useState(null);
+
+  useEffect(() => {
+    const loadAvatar = async () => {
+      const storedAvatar = await AsyncStorage.getItem("avatar");
+      if (storedAvatar) {
+        setAvatar(storedAvatar);
+      }
+    };
+
+    loadAvatar();
+  }, []);
+
+  const handleLogout = async () => {
+    await AsyncStorage.removeItem("token");
+
+    navigation.replace("Login");
+  }
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
 
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
-        
-        <TouchableOpacity 
+
+        <TouchableOpacity
           onPress={() => navigation.closeDrawer()}
           style={styles.closeBtn}
         >
           <Icon name="close" size={30} color="red" />
         </TouchableOpacity>
 
-        <Icon name="person" style={[styles.profileIcon, { color: theme.text }]} />
+        {avatar ? (
+          <Image source={{ uri: avatar }} style={styles.avatar} />
+        ) : (
+          <Icon name="person" style={styles.profileIcon} />
+        )}
       </View>
 
-      <Text style={[styles.name, { color: theme.text }]}>{user}</Text>
-
-      {["Profile", "Inbox", "Activity", "Wallet", "Help", "Settings"].map(
+      {["Profile", "Wallet", "Help", "Settings"].map(
         (item) => (
-          <TouchableOpacity 
-            key={item} 
+          <TouchableOpacity
+            key={item}
             style={styles.menuItem}
             onPress={() => {
               navigation.navigate(item);
@@ -46,7 +65,7 @@ const CustomDrawer = ({ navigation }) => {
 
       <TouchableOpacity style={styles.menuItem}>
         <Text style={styles.logout}
-        onPress={() => navigation.navigate('Login')}>Log Out</Text>
+          onPress={handleLogout}>Log Out</Text>
       </TouchableOpacity>
 
       <TouchableOpacity style={styles.emergencyBtn}>
@@ -54,8 +73,7 @@ const CustomDrawer = ({ navigation }) => {
         <Text style={styles.emergencyText}> Emergency</Text>
       </TouchableOpacity>
 
-      {/* 🌙 NIGHT MODE BUTTON */}
-      <TouchableOpacity 
+      <TouchableOpacity
         onPress={toggleTheme}
         style={styles.night}
       >

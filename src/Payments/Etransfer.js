@@ -6,10 +6,11 @@ import {
   TextInput,
   Alert
 } from 'react-native'
-import React, { useContext, useState } from 'react'
+import React, { useCallback, useContext, useState } from 'react'
 import Icon from 'react-native-vector-icons/Ionicons';
 
 import { ThemeContext } from '../Theme/ThemeContext'
+import { useFocusEffect } from '@react-navigation/native';
 
 const Etransfer = ({ navigation }) => {
 
@@ -23,16 +24,33 @@ const Etransfer = ({ navigation }) => {
 
   const { theme } = useContext(ThemeContext)
 
+  const resetForm = () => {
+    setAmount("");
+    setSendTo("");
+    setNote("");
+
+    setAmountError("");
+    setSendToError("");
+    setNoteError("");
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      resetForm();
+
+    }, [])
+  );
+
   const sendMoney = () => {
     let valid = true;
 
-    if(!amount) {
+    if (!amount) {
       setAmountError('This field is required');
       valid = false
     } else {
       setAmountError('')
     }
-    if(!sendTo) {
+    if (!sendTo) {
       setSendToError('This field is required')
       valid = false
     } else {
@@ -46,34 +64,31 @@ const Etransfer = ({ navigation }) => {
     }
     if (!valid) return;
 
-        Alert.alert("Send Money Successfully");
+    Alert.alert("Send Money Successfully");
 
-        setAmount("");
-  setSendTo("");
-  setNote("");
-
+    resetForm();
   }
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
 
       <TouchableOpacity
-              style={styles.header}
-              onPress={() => navigation.navigate('PaymentMethod')
-              }
-            >
-              <Icon
-                name="close"
-                size={28}
-                color={"red"}
-                style={{ borderWidth: 2, borderColor: theme.primary, padding: 4 }}
-              />
-              <Text style={[styles.headerText, { color: theme.primary }]}>
-                E - Transfer
-              </Text>
-            </TouchableOpacity>
+        style={styles.header}
+        onPress={() => navigation.navigate('PaymentMethod')
+        }
+      >
+        <Icon
+          name="close"
+          size={28}
+          color={"red"}
+          style={{ borderWidth: 2, borderColor: theme.primary, padding: 4 }}
+        />
+        <Text style={[styles.headerText, { color: theme.primary }]}>
+          E - Transfer
+        </Text>
+      </TouchableOpacity>
 
-      <View style={[styles.inputContainer, ]}>
+      <View style={[styles.inputContainer,]}>
         <Text style={[styles.label, { color: theme.text }]}>
           Enter Amount
         </Text>
@@ -97,13 +112,13 @@ const Etransfer = ({ navigation }) => {
           value={amount}
         />
         {amountError ? (
-        <Text style={styles.errorText}>{amountError}</Text>
-      ) : null}
+          <Text style={styles.errorText}>{amountError}</Text>
+        ) : null}
       </View>
 
-      
 
-      <View style={[styles.inputContainer, ]}>
+
+      <View style={[styles.inputContainer,]}>
         <Text style={[styles.label, { color: theme.text }]}>
           Send To
         </Text>
@@ -116,7 +131,7 @@ const Etransfer = ({ navigation }) => {
               color: theme.text
             },
             sendToError ? styles.errorInput : null
-            
+
           ]}
           placeholder="+1(xxx)-xxx-xxxx"
           placeholderTextColor={theme.text}
@@ -126,14 +141,14 @@ const Etransfer = ({ navigation }) => {
             setSendToError('')
           }}
           value={sendTo}
-          
+
         />
         {sendToError ? (
-        <Text style={styles.errorText}>{sendToError}</Text>
-      ) : null}
+          <Text style={styles.errorText}>{sendToError}</Text>
+        ) : null}
       </View>
 
-      <View style={[styles.inputContainer, ]}>
+      <View style={[styles.inputContainer,]}>
         <Text style={[styles.label, { color: theme.text }]}>
           Add a Note
         </Text>
@@ -156,8 +171,8 @@ const Etransfer = ({ navigation }) => {
           value={note}
         />
         {noteError ? (
-        <Text style={styles.errorText}>{noteError}</Text>
-      ) : null}
+          <Text style={styles.errorText}>{noteError}</Text>
+        ) : null}
       </View>
 
       <TouchableOpacity

@@ -1,107 +1,291 @@
-import React, { useEffect, useRef, useContext } from "react";
-import { View, Text, StyleSheet, Animated, Dimensions } from "react-native";
-import { ThemeContext } from "../Theme/ThemeContext";
+import React, { useEffect, useContext } from 'react';
+import { AuthContext } from '../context/AuthContext';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ActivityIndicator,
+  TouchableOpacity,
+  Alert,
+  Modal,
+  TextInput,
+} from 'react-native';
 
-const { width } = Dimensions.get("window");
+import socket from '../utils/socket';
 
-const MatchingDriver = ({ navigation }) => {
-  const { theme } = useContext(ThemeContext);
-  const progress = useRef(new Animated.Value(0)).current;
+const MatchingDriver = ({ route, navigation }) => {
+  const { rideId } = route.params;
+
+  const { user } = useContext(AuthContext);
+
+  const [showCancelModal, setShowCancelModal] = React.useState(false);
+
+const [selectedReason, setSelectedReason] = React.useState("");
+
+const [otherReason, setOtherReason] = React.useState("");
+
+const CANCEL_REASONS = [
+  "Driver is taking too long",
+  "Booked by mistake",
+  "Wrong pickup location",
+  "Changed my mind",
+  "Driver asked me to cancel",
+  "Other",
+];
+
+ useEffect(() => {
+  const handleRideAccepted = data => {
+    console.log("DRIVER ACCEPTED:", data);
+
+    if (data.rideId !== rideId) return;
+
+    console.log("Navigating with:", data);
+
+    navigation.replace("PickupMap", {
+      ride: data,
+    });
+  };
+
+  const handleRideCancelled = data => {
+    console.log("MATCHING DRIVER: rideCancelled", data);
+
+    Alert.alert(
+      "Ride Cancelled",
+      data.message || "Ride cancelled successfully.",
+      [
+        {
+          text: "OK",
+          onPress: () => navigation.popToTop(),
+        },
+      ],
+      { cancelable: false }
+    );
+  };
+
+  const handleRideError = error => {
+    console.log("RIDE ERROR:", error);
+    Alert.alert("Error", error.message);
+  };
+
+  socket.on("rideAccepted", handleRideAccepted);
+  socket.on("rideCancelled", handleRideCancelled);
+  socket.on("rideError", handleRideError);
+
+  return () => {
+    socket.off("rideAccepted", handleRideAccepted);
+    socket.off("rideCancelled", handleRideCancelled);
+    socket.off("rideError", handleRideError);
+  };
+}, [rideId, navigation]);
 
   useEffect(() => {
-    Animated.timing(progress, {
-      toValue: 1,
-      duration: 6000,
-      useNativeDriver: false,
-    }).start();
+    if (!user?._id) return;
 
-    const timer = setTimeout(() => {
-      navigation.replace("PickupMap");
-    }, 6000);
+    socket.emit('user-online', user._id);
 
-    return () => clearTimeout(timer);
-  }, []);
+    console.log('USER ONLINE:', user._id);
+  }, [user]);
 
-  const progressWidth = progress.interpolate({
-    inputRange: [0, 1],
-    outputRange: ["0%", "100%"],
+  const cancelRide = () => {
+  setShowCancelModal(true);
+};
+
+// console.log("Ride Object:", ride);
+// console.log("Ride ID:", ride.rideId);
+// console.log("Ride _id:", ride._id);
+
+const submitCancellation = () => {
+  let reason = selectedReason;
+
+  if (!reason) {
+    Alert.alert("Select a reason");
+    return;
+  }
+
+  if (reason === "Other") {
+    if (!otherReason.trim()) {
+      Alert.alert("Please enter a reason");
+      return;
+    }
+
+    reason = otherReason;
+  }
+
+  socket.emit("cancelRideByPassenger", {
+    rideId,
+    passengerId: user._id,
+    cancellationReason: reason,
   });
 
+  setShowCancelModal(false);
+
+  setSelectedReason("");
+  setOtherReason("");
+};
+
   return (
-    <View
-      style={[
-        styles.container,
-        { backgroundColor: theme.background },
-      ]}
-    >
-      <Text
-        style={[
-          styles.title,
-          { color: theme.text },
-        ]}
-      >
-        Matching with Driver
+    <View style={styles.container}>
+      <ActivityIndicator size="large" />
+
+      <Text style={styles.title}>Searching Driver...</Text>
+
+      <Text style={styles.subtitle}>
+        Please wait while we find nearby drivers
       </Text>
 
-      <View
-        style={[
-          styles.progressContainer,
-          { borderColor: theme.text },
-        ]}
-      >
-        <Animated.View
-          style={[
-            styles.progressFill,
-            {
-              width: progressWidth,
-              backgroundColor: theme.primary,
-            },
-          ]}
+      <TouchableOpacity
+        style={styles.cancelButton}
+        onPress={cancelRide}>
+        <Text style={styles.cancelText}>Cancel Ride</Text>
+      </TouchableOpacity>
+
+      <Modal
+  visible={showCancelModal}
+  transparent
+  animationType="slide"
+>
+  <View style={styles.modalOverlay}>
+    <View style={styles.modalContainer}>
+
+      <Text style={styles.modalTitle}>
+        Why are you cancelling?
+      </Text>
+
+      {CANCEL_REASONS.map(reason => (
+        <TouchableOpacity
+          key={reason}
+          style={styles.reasonRow}
+          onPress={() => setSelectedReason(reason)}
+        >
+          <Text style={styles.reasonText}>
+            {selectedReason === reason ? "🔘 " : "⚪ "}
+            {reason}
+          </Text>
+        </TouchableOpacity>
+      ))}
+
+      {selectedReason === "Other" && (
+        <TextInput
+          placeholder="Enter reason"
+          value={otherReason}
+          onChangeText={setOtherReason}
+          style={styles.input}
         />
-      </View>
+      )}
 
-      <Text
-        style={[
-          styles.waitText,
-          { color: theme.text },
-        ]}
+      <TouchableOpacity
+        style={styles.submitButton}
+        onPress={submitCancellation}
       >
-        Please Wait (6s)
-      </Text>
+        <Text style={styles.submitText}>
+          Cancel Ride
+        </Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        onPress={() => setShowCancelModal(false)}
+      >
+        <Text
+          style={{
+            marginTop: 15,
+            textAlign: "center",
+            color: "gray",
+          }}
+        >
+          Close
+        </Text>
+      </TouchableOpacity>
+
+    </View>
+  </View>
+</Modal>
     </View>
   );
 };
 
+export default MatchingDriver;
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
   },
 
   title: {
     fontSize: 22,
-    fontWeight: "600",
-    marginBottom: 30,
-  },
-
-  progressContainer: {
-    width: width * 0.8,
-    height: 30,
-    borderRadius: 20,
-    borderWidth: 2,
-    overflow: "hidden",
-  },
-
-  progressFill: {
-    height: "100%",
-    borderRadius: 20,
-  },
-
-  waitText: {
+    fontWeight: 'bold',
     marginTop: 20,
-    fontSize: 16,
   },
-});
 
-export default MatchingDriver;
+  subtitle: {
+    marginTop: 10,
+    fontSize: 16,
+    textAlign: 'center',
+    color: '#666',
+  },
+
+  cancelButton: {
+    marginTop: 40,
+    backgroundColor: '#E53935',
+    paddingVertical: 12,
+    paddingHorizontal: 40,
+    borderRadius: 8,
+  },
+
+  cancelText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+
+  modalOverlay: {
+  flex: 1,
+  justifyContent: "flex-end",
+  backgroundColor: "rgba(0,0,0,0.5)",
+},
+
+modalContainer: {
+  backgroundColor: "#fff",
+  padding: 20,
+  borderTopLeftRadius: 20,
+  borderTopRightRadius: 20,
+},
+
+modalTitle: {
+  fontSize: 20,
+  fontWeight: "bold",
+  marginBottom: 15,
+},
+
+reasonRow: {
+  paddingVertical: 12,
+},
+
+reasonText: {
+  fontSize: 16,
+},
+
+input: {
+  borderWidth: 1,
+  borderColor: "#ccc",
+  borderRadius: 10,
+  padding: 10,
+  marginTop: 10,
+},
+
+submitButton: {
+  marginTop: 20,
+  backgroundColor: "#E53935",
+  padding: 14,
+  borderRadius: 10,
+  alignItems: "center",
+},
+
+submitText: {
+  color: "#fff",
+  fontSize: 16,
+  fontWeight: "bold",
+},
+});

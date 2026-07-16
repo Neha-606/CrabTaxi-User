@@ -1,16 +1,52 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
-  TextInput
+  TextInput,
+  Alert
 } from 'react-native';
-import { ThemeContext } from '../Theme/ThemeContext'; 
+import { ThemeContext } from '../Theme/ThemeContext';
+import { changePassword } from '../api/AuthApi';
 
 export default function Settings({ navigation }) {
 
   const { theme } = useContext(ThemeContext);
+
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
+  const handleChangePassword = async () => {
+
+    if (newPassword !== confirmPassword) {
+      Alert.alert("Passwords do not match");
+      return;
+    }
+
+    try {
+      const data = {
+        oldPassword: currentPassword,
+        newPassword
+      };
+
+      await changePassword(data);
+
+      navigation.navigate("PasswordChangeSuccessfully")
+    } catch (error) {
+      console.log(
+        "change Password Error:",
+        error.response?.data || error.message
+      );
+
+      Alert.alert(
+        "Error",
+        error.response?.data?.message || "Failed to change password"
+      );
+
+    }
+  };
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
@@ -26,6 +62,8 @@ export default function Settings({ navigation }) {
           placeholder="TYPE YOUR CURRENT PASSWORD"
           placeholderTextColor={theme.text + '80'}
           secureTextEntry
+          value={currentPassword}
+          onChangeText={setCurrentPassword}
         />
       </View>
 
@@ -36,6 +74,8 @@ export default function Settings({ navigation }) {
           placeholder="TYPE YOUR NEW PASSWORD"
           placeholderTextColor={theme.text + '80'}
           secureTextEntry
+          value={newPassword}
+          onChangeText={setNewPassword}
         />
       </View>
 
@@ -46,13 +86,15 @@ export default function Settings({ navigation }) {
           placeholder="CONFIRM YOUR NEW PASSWORD"
           placeholderTextColor={theme.text + '80'}
           secureTextEntry
+          value={confirmPassword}
+          onChangeText={setConfirmPassword}
         />
       </View>
 
       {/* Update Button */}
       <TouchableOpacity
         style={[styles.button, { backgroundColor: theme.primary }]}
-        onPress={() => navigation.navigate('PasswordChangeSuccessfully')}
+        onPress={handleChangePassword}
       >
         <Text style={[styles.btnText, { color: theme.text }]}>
           Update Password

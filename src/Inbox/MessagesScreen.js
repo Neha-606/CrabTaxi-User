@@ -48,7 +48,7 @@ const MessagesScreen = ({ navigation }) => {
           if (selectMode) {
             toggleSelect(item.id)
           } else {
-            navigation.navigate('ChatScreen', { user: item })
+            navigation.navigate('ChatScreen')
           }
         }}
       >

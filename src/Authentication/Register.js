@@ -1,277 +1,225 @@
-
 import React, { useState, useContext } from "react";
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Image, ScrollView } from "react-native";
+import Icon from "react-native-vector-icons/Ionicons";
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  Image,
+  ScrollView,
+  Alert,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 import { ThemeContext } from "../Theme/ThemeContext";
-import {AuthContext} from "../context/AuthContext"
-
+import { registerUser } from "../api/AuthApi";
 
 const Register = ({ navigation }) => {
   const { theme } = useContext(ThemeContext);
-  const {setUser} = useContext(AuthContext)
 
-  const [username, setUsername] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const [usernameError, setUsernameError] = useState("");
-  const [emailError, setEmailError] = useState("");
-  const [passwordError, setPasswordError] = useState("");
-  const [confirmPasswordError, setConfirmPasswordError] = useState("");
+  const validateEmail = (email) =>
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
-  const validateEmail = (email) => {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  };
-
-  const handleRegister = () => {
-    let valid = true;
-    if (!username) {
-      setUsernameError("Username is required");
-      valid = false;
-    } else {
-      setUsernameError("");
-    }
-    if (!email) {
-      setEmailError("Email is required");
-      valid = false;
-    } else if (!validateEmail(email)) {
-      setEmailError("Invalid email format");
-      valid = false;
-    } else {
-      setEmailError("");
-    }
-    if (!password) {
-      setPasswordError("Password is required");
-      valid = false;
-    } else if (password.length < 6) {
-      setPasswordError("Password must be at least 6 characters");
-      valid = false;
-    } else {
-      setPasswordError("");
-    }
-    if (!confirmPassword) {
-      setConfirmPasswordError("Please confirm your password");
-      valid = false;
-    } else if (confirmPassword !== password) {
-      setConfirmPasswordError("Passwords do not match");
-      valid = false;
-    } else {
-      setConfirmPasswordError("");
-    }
-    if (!valid) {
+  const handleRegister = async () => {
+    console.log("HANDLE REGISTER STARTED");
+  
+    let newErrors = {};
+  
+    if (!phoneNumber) newErrors.phoneNumber = "Phone number is required";
+    if (!email) newErrors.email = "Email is required";
+    else if (!validateEmail(email))
+      newErrors.email = "Invalid email format";
+    if (!password) newErrors.password = "Password is required";
+    else if (password.length < 6)
+      newErrors.password = "Minimum 6 characters required";
+    if (confirmPassword !== password)
+      newErrors.confirmPassword = "Passwords do not match";
+  
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
       return;
     }
+  
+   try {
+  const response = await registerUser({
+    phoneNumber,
+    email,
+    password,
+    role: "USER",
+  });
 
-    setUser(username);
+  console.log("FULL RESPONSE OBJECT ", response);
+  console.log("SUCCESS ", response?.success);
+  console.log("MESSAGE ", response?.message);
+  console.log("DATA ", response?.data);
 
-    setUsername("");
-    setEmail("");
-    setPassword("");
-    setConfirmPassword("");
-
+  if (response?.success) {
+    setEmail(response?.data);
     navigation.navigate("OtpScreen", { email });
+  } else {
+    Alert.alert("Error", response?.message || "Registration failed");
+  }
+
+} catch (error) {
+  console.log("ERROR OBJECT ", error);
+  console.log("ERROR RESPONSE ", error?.response);
+  console.log("ERROR DATA ", error?.response?.data);
+
+  Alert.alert(
+    "Error",
+    error?.response?.data?.message || "Registration Failed"
+  );
+}
   };
 
   return (
-
     <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
-        <ScrollView contentContainerStyle={styles.scrollContent} >
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        <View style={styles.content}>
 
-          <View style={styles.content}>
+          <Image
+            source={require("../assets/logo.png")}
+            style={styles.logo}
+            resizeMode="contain"
+          />
 
-            <View style={styles.logoContainer}>
-              <Image
-                source={require('../assets/logo.png')}
-                style={styles.logo}
-                resizeMode="contain"
-              />
-            </View>
+          <Text style={[styles.title, { color: theme.primary }]}>
+            Create an Account
+          </Text>
 
-            <View style={styles.formContainer}>
-              <Text style={[styles.subtitle, { color: theme.primary }]}>
-                Create an Account
-              </Text>
+         <View style={styles.inputContainer}>
+  <TextInput
+    style={styles.input}
+    placeholder="Phone Number"
+    keyboardType="phone-pad"
+    value={phoneNumber}
+    onChangeText={setPhoneNumber}
+  />
+</View>
 
-              <View style={[styles.inputContainer, usernameError ? styles.errorInput : null]}>
-                <TextInput
-                  style={[styles.input, { color: theme.text }]}
-                  placeholder="Username"
-                  placeholderTextColor={theme.text}
-                  value={username}
-                  onChangeText={(text) => {
-                    setUsername(text);
-                    setUsernameError("");
-                  }}
-                />
-                <Icon name="account-check" size={22} color={theme.primary} style={styles.inputIcon} />
-              </View>
-              {usernameError ? (
-                <Text style={styles.errorText}>{usernameError}</Text>
-              ) : null}
+{errors.phoneNumber && (
+  <Text style={styles.error}>{errors.phoneNumber}</Text>
+)}
 
+         <View style={styles.inputContainer}>
+  <TextInput
+    style={styles.input}
+    placeholder="Email"
+    keyboardType="email-address"
+    value={email}
+    onChangeText={setEmail}
+  />
+</View>
 
-              <View style={[styles.inputContainer, emailError ? styles.errorInput : null]}>
-                <TextInput
-                  placeholder="Email"
-                  placeholderTextColor={theme.text}
-                  value={email}
-                  onChangeText={(text) => {
-                    setEmail(text);
-                    setEmailError("");
-                  }}
-                  keyboardType="email-address"
-                  style={[styles.input, { color: theme.text }]}
-                />
-                <Icon name="email-check" size={22} color={theme.primary} style={styles.inputIcon} />
-              </View>
-              {emailError ? (
-                <Text style={styles.errorText}>{emailError}</Text>
-              ) : null}
+{errors.email && (
+  <Text style={styles.error}>{errors.email}</Text>
+)}
 
+          <View style={styles.inputContainer}>
+  <TextInput
+    style={styles.input}
+    placeholder="Password"
+    secureTextEntry={!showPassword}
+    value={password}
+    onChangeText={setPassword}
+  />
 
-              <View style={[styles.inputContainer, passwordError ? styles.errorInput : null]}>
-                <TextInput
-                  placeholder="Password"
-                  placeholderTextColor={theme.text}
-                  secureTextEntry={!showPassword}
-                  value={password}
-                  onChangeText={(text) => {
-                    setPassword(text);
-                    setPasswordError("");
-                  }}
-                  style={[styles.input, { color: theme.text }]}
-                />
-                <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-                  <Icon
-                    name={showPassword ? "eye-off" : "eye"}
-                    size={22}
-                    color={theme.primary}
-                    style={styles.inputIcon}
-                  />
-                </TouchableOpacity>
-              </View>
-              {passwordError ? (
-                <Text style={styles.errorText}>{passwordError}</Text>
-              ) : null}
+  <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
+    <Icon
+      name={showPassword ? "eye-off" : "eye"}
+      size={22}
+      color="#00bf63"
+    />
+  </TouchableOpacity>
+</View>
 
-              <View style={[ styles.inputContainer, confirmPasswordError ? styles.errorInput : null]}>
-                <TextInput
-                  placeholder="Confirm Password"
-                  placeholderTextColor={theme.text}
-                  secureTextEntry={!showConfirmPassword}
-                  value={confirmPassword}
-                  onChangeText={(text) => {
-                    setConfirmPassword(text);
-                    setConfirmPasswordError("");
-                  }}
-                  style={[styles.input, { color: theme.text }]}
-                />
-                <TouchableOpacity
-                  onPress={() => setShowConfirmPassword(!showConfirmPassword)}
-                >
-                  <Icon
-                    name={showConfirmPassword ? "eye-off" : "eye"}
-                    size={22}
-                    color={theme.primary}
-                    style={styles.inputIcon}
-                  />
-                </TouchableOpacity>
-              </View>
-               {confirmPasswordError ? (
-                <Text style={styles.errorText}>{confirmPasswordError}</Text>
-              ) : null}
+{errors.password && (
+  <Text style={styles.error}>{errors.password}</Text>
+)}
 
+          <View style={styles.inputContainer}>
+  <TextInput
+    style={styles.input}
+    placeholder="Confirm Password"
+    secureTextEntry={!showConfirmPassword}
+    value={confirmPassword}
+    onChangeText={setConfirmPassword}
+  />
 
-              <TouchableOpacity
-                style={[styles.loginButton, { backgroundColor: theme.primary }]}
-                onPress={handleRegister}
-              >
-                <Text style={[styles.loginButtonText, { color: theme.buttonText }]}>
-                  SIGN UP
-                </Text>
-              </TouchableOpacity>
+  <TouchableOpacity
+    onPress={() =>
+      setShowConfirmPassword(!showConfirmPassword)
+    }
+  >
+    <Icon
+      name={showConfirmPassword ? "eye-off" : "eye"}
+      size={22}
+      color="#00bf63"
+    />
+  </TouchableOpacity>
+</View>
 
-            </View>
-          </View>
-        </ScrollView>
+{errors.confirmPassword && (
+  <Text style={styles.error}>{errors.confirmPassword}</Text>
+)}
+
+          <TouchableOpacity
+            style={[styles.button, { backgroundColor: theme.primary }]}
+            onPress={handleRegister}
+          >
+            <Text style={styles.buttonText}>SIGN UP</Text>
+          </TouchableOpacity>
+
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 };
 
+export default Register;
+
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    paddingVertical: 20,
-  },
-  content: {
-    padding: 20,
-    alignItems: "center",
-  },
-  logoContainer: {
-    alignItems: "center",
-    marginTop: 20,
-    marginBottom: 20,
-  },
-  logo: {
-    width: 250,
-    height: 100,
-  },
-  formContainer: {
-    width: "100%",
-    maxWidth: 400,
-    borderRadius: 12,
-    paddingVertical: 30,
-  },
-  subtitle: {
-    fontSize: 20,
-    fontWeight: "600",
-    marginBottom: 24,
-    textAlign: "left",
-  },
+  container: { flex: 1 },
+  scrollContent: { flexGrow: 1, justifyContent: "center" },
+  content: { padding: 20 },
+  logo: { width: 200, height: 80, alignSelf: "center", marginBottom: 20 },
+  title: { fontSize: 22, fontWeight: "bold", marginBottom: 20 },
   inputContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#00bf63",
+  flexDirection: "row",
+  alignItems: "center",
+  borderWidth: 1,
+  borderColor: "#00bf63",
+  borderRadius: 8,
+  paddingHorizontal: 12,
+  marginBottom: 10,
+},
+
+input: {
+  flex: 1,
+  paddingVertical: 12,
+  fontSize: 16,
+},
+  button: {
+    padding: 15,
     borderRadius: 8,
-    marginBottom: 15,
+    alignItems: "center",
+    marginTop: 10,
   },
-  inputIcon: {
-    padding: 10,
-    paddingLeft: 15,
-  },
-  input: {
-    flex: 1,
-    padding: 14,
+  buttonText: {
+    color: "#fff",
+    fontWeight: "bold",
     fontSize: 16,
   },
-  loginButton: {
-    borderRadius: 8,
-    padding: 16,
-    alignItems: "center",
-    marginBottom: 12,
+  error: {
+    color: "red",
+    marginBottom: 10,
   },
-  loginButtonText: {
-    fontSize: 18,
-    fontWeight: "600",
-  },
-  errorInput: {
-  borderColor: 'red',
-},
-errorText: {
-  color: 'red',
-  fontSize: 14,
-  marginTop: -10,
-  marginBottom: 15,
-  marginLeft: 5,
-},
 });
-
-export default Register;

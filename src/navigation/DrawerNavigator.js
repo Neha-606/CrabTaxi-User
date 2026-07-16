@@ -56,7 +56,7 @@ const DrawerNavigator = () => {
 
    
       <Drawer.Screen name="Profile" component={Profile} />
-      <Drawer.Screen name="Inbox" component={InboxStackNavigator}/>
+      <Drawer.Screen name="InboxStack" component={InboxStackNavigator}/>
       <Drawer.Screen name="Activity" component={Activity} />
       <Drawer.Screen name='UpcomingRides' component={UpcomingRIdes}/>
       <Drawer.Screen name='PastRides' component={PastRides}/>

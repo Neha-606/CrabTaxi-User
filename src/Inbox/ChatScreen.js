@@ -1,126 +1,239 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useEffect, useRef, useContext } from "react";
 import {
   View,
   Text,
   TextInput,
   TouchableOpacity,
+  FlatList,
   StyleSheet,
-  FlatList
-} from 'react-native';
-import Ionicons from 'react-native-vector-icons/Ionicons';
-import { ThemeContext } from '../Theme/ThemeContext';
+  KeyboardAvoidingView,
+  Platform,
+} from "react-native";
 
-export default function ChatSupport() {
+import Ionicons from "react-native-vector-icons/Ionicons";
+import socket from "../utils/socket";
+import { ThemeContext } from "../Theme/ThemeContext";
+import { getMessages } from "../api/chatApi";
+
+const ChatScreen = ({ route }) => {
+
+ const {
+  roomId,
+  ride,
+  driver,
+  passengerId,
+} = route.params;
 
   const { theme } = useContext(ThemeContext);
 
-  const [message, setMessage] = useState('');
-  const [messages, setMessages] = useState([
-    { id: '1', text: 'Thank you', from: 'support' }
-  ]);
+  const [messages, setMessages] = useState([]);
 
-  const sendMessage = () => {
-    if (!message.trim()) return;
+  const [text, setText] = useState("");
 
-    setMessages([
-      ...messages,
-      { id: Date.now().toString(), text: message, from: 'user' }
-    ]);
-    setMessage('');
+  const flatListRef = useRef(null);
+
+  // Join Room
+  useEffect(() => {
+  console.log("Joining room:", roomId);
+
+  socket.emit("joinRoom", { roomId });
+}, [roomId]);
+
+  // Load old messages
+  useEffect(() => {
+  console.log("Calling loadMessages()");
+  loadMessages();
+}, [roomId]);
+
+  const loadMessages = async () => {
+
+    try {
+
+      const res = await getMessages(roomId);
+
+     console.log("MESSAGES API =", res.data);
+
+setMessages(res.data.data);
+
+    } catch (err) {
+
+      console.log(err);
+
+    }
+
   };
 
-  const renderItem = ({ item }) => (
-    <View
-      style={[
-        styles.messageBox,
-        item.from === 'user'
-          ? { alignSelf: 'flex-end', backgroundColor: theme.primary }
-          : { alignSelf: 'flex-start', backgroundColor: theme.card }
-      ]}
-    >
-      <Text style={[styles.messageText, { color: theme.text }]}>
-        {item.text}
-      </Text>
-    </View>
-  );
+  // Receive messages
+ useEffect(() => {
+  console.log("Registering newMessage listener");
 
-  return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
+  const handler = (message) => {
+    console.log("Received message:", message);
+    setMessages(prev => [...prev, message]);
+  };
 
-      <FlatList
-        data={messages}
-        renderItem={renderItem}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={{ paddingVertical: 10 }}
-      />
+  socket.on("newMessage", handler);
+
+  return () => {
+    console.log("Removing newMessage listener");
+    socket.off("newMessage", handler);
+  };
+}, []);
+
+  // Send
+  const send = () => {
+  if (!text.trim()) return;
+
+  console.log("Sending message...");
+  console.log({
+    roomId,
+    senderRole: "USER",
+    senderId: passengerId,
+    text,
+  });
+
+  socket.emit("sendMessage", {
+    roomId,
+    senderRole: "USER",
+    senderId: passengerId,
+    text,
+  });
+
+  setText("");
+};
+
+  const renderItem = ({ item }) => {
+
+    const mine = item.senderRole === "USER";
+
+    return (
 
       <View
         style={[
-          styles.inputContainer,
-          { borderColor: theme.border }
+          styles.message,
+          {
+            alignSelf: mine ? "flex-end" : "flex-start",
+            backgroundColor: mine ? "#2196F3" : "#ddd",
+          },
         ]}
       >
+        <Text
+          style={{
+            color: mine ? "#fff" : "#000",
+          }}
+        >
+          {item.text}
+        </Text>
+      </View>
+
+    );
+
+  };
+
+  return (
+
+    <KeyboardAvoidingView
+      style={{
+        flex: 1,
+        backgroundColor: theme.background,
+      }}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+
+      <FlatList
+        ref={flatListRef}
+        data={messages}
+        renderItem={renderItem}
+        keyExtractor={(item, index) => index.toString()}
+        onContentSizeChange={() =>
+          flatListRef.current?.scrollToEnd({
+            animated: true,
+          })
+        }
+      />
+
+      <View style={styles.bottom}>
+
         <TextInput
-          placeholder="Type your message..."
-          placeholderTextColor={theme.text}
-          value={message}
-          onChangeText={setMessage}
-          style={[
-            styles.input,
-            {
-              borderColor: theme.border,
-              color: theme.text
-            }
-          ]}
+          value={text}
+          onChangeText={setText}
+          placeholder="Type message..."
+          style={styles.input}
         />
 
         <TouchableOpacity
-          style={[styles.sendBtn, { backgroundColor: theme.primary }]}
-          onPress={sendMessage}
+          onPress={send}
+          style={styles.send}
         >
-          <Ionicons name="send" size={20} color={theme.buttonText} />
+
+          <Ionicons
+            name="send"
+            color="#fff"
+            size={22}
+          />
+
         </TouchableOpacity>
+
       </View>
 
-    </View>
+    </KeyboardAvoidingView>
+
   );
-}
+
+};
+
+export default ChatScreen;
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingHorizontal: 15
-  },
 
-  messageBox: {
-    maxWidth: '75%',
+  message: {
+
     padding: 12,
+
+    margin: 8,
+
     borderRadius: 10,
-    marginVertical: 6
+
+    maxWidth: "75%",
+
   },
 
-  messageText: {
-    fontSize: 15
-  },
+  bottom: {
 
-  inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderTopWidth: 1,
-    paddingVertical: 10
+    flexDirection: "row",
+
+    padding: 10,
+
   },
 
   input: {
+
     flex: 1,
+
     borderWidth: 1,
-    borderRadius: 25,
+
+    borderColor: "#ccc",
+
+    borderRadius: 30,
+
     paddingHorizontal: 15,
-    paddingVertical: 8,
-    marginRight: 10
+
   },
 
-  sendBtn: {
-    padding: 12,
-    borderRadius: 25
-  }
+  send: {
+
+    marginLeft: 10,
+
+    backgroundColor: "#2196F3",
+
+    justifyContent: "center",
+
+    alignItems: "center",
+
+    width: 50,
+
+    borderRadius: 25,
+
+  },
+
 });
