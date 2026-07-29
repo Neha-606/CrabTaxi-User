@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -6,22 +6,18 @@ import {
   Alert,
   Image,
   StyleSheet,
-  TouchableOpacity
-} from "react-native";
+  TouchableOpacity,
+} from 'react-native';
 
-import MapView, {
-  Marker,
-  PROVIDER_GOOGLE,
-} from "react-native-maps";
+import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 
-import MapViewDirections from "react-native-maps-directions";
+import MapViewDirections from 'react-native-maps-directions';
 
-import { getNearbyDrivers , createRide} from "../api/rideApi";
+import { getNearbyDrivers, createRide } from '../api/rideApi';
 
-const GOOGLE_MAPS_API_KEY =
-  "AIzaSyBpvvYTAHDS9Led16ScxnJELmRPAX7sOic";
+const GOOGLE_MAPS_API_KEY = 'AIzaSyBpvvYTAHDS9Led16ScxnJELmRPAX7sOic';
 
-const RideMap = ({ route ,navigation }) => {
+const RideMap = ({ route, navigation }) => {
   const {
     pickup,
     destination,
@@ -34,59 +30,54 @@ const RideMap = ({ route ,navigation }) => {
     duration,
   } = route.params;
 
-const [creatingRide, setCreatingRide] =
-  useState(false);
+  const [creatingRide, setCreatingRide] = useState(false);
 
-const handleConfirmRide = async () => {
-  try {
-    setCreatingRide(true);
+  const handleConfirmRide = async () => {
+    try {
+      setCreatingRide(true);
 
-    const rideData = {
-      pickup: {
-        lat: Number(pickupLat),
-        lng: Number(pickupLng),
-      },
+      const rideData = {
+        pickup: {
+          lat: Number(pickupLat),
+          lng: Number(pickupLng),
+        },
 
-      dropoff: {
-        lat: Number(destinationLat),
-        lng: Number(destinationLng),
-      },
-    };
+        dropoff: {
+          lat: Number(destinationLat),
+          lng: Number(destinationLng),
+        },
+      };
 
-    // console.log("CREATE BODY:", rideData);
+      // console.log("CREATE BODY:", rideData);
 
-    const response = await createRide(
-      rideData
-    );
+      const response = await createRide(rideData);
 
-    // console.log(
-    //   "CREATE RESPONSE:",
-    //   response
-    // );
+      // console.log(
+      //   "CREATE RESPONSE:",
+      //   response
+      // );
 
-   const rideId = response?.data?.ride?._id;
+      const rideId = response?.data?.ride?._id;
 
-navigation.replace("MatchingDriver", {
-  rideId,
-});
+      navigation.replace('MatchingDriver', {
+        rideId,
+      });
+    } catch (error) {
+      // console.log(
+      //   "CREATE RIDE ERROR:",
+      //   error.response?.data ||
+      //     error.message
+      // );
 
-  } catch (error) {
-    // console.log(
-    //   "CREATE RIDE ERROR:",
-    //   error.response?.data ||
-    //     error.message
-    // );
+      Alert.alert(
+        'Error',
+        error.response?.data?.message || 'Failed to create ride',
+      );
+    } finally {
+      setCreatingRide(false);
+    }
+  };
 
-    Alert.alert(
-      "Error",
-      error.response?.data?.message ||
-        "Failed to create ride"
-    );
-  } finally {
-    setCreatingRide(false);
-  }
-};
-  
   const mapRef = useRef(null);
 
   const [drivers, setDrivers] = useState([]);
@@ -100,19 +91,14 @@ navigation.replace("MatchingDriver", {
 
   const fetchDrivers = async () => {
     try {
-      const response = await getNearbyDrivers(
-        pickupLat,
-        pickupLng
-      );
+      const response = await getNearbyDrivers(pickupLat, pickupLng);
 
       // console.log(
       //   "NEARBY DRIVERS:",
       //   response
       // );
 
-      setDrivers(
-        response?.data?.drivers || []
-      );
+      setDrivers(response?.data?.drivers || []);
     } catch (error) {
       // console.log(
       //   "DRIVER ERROR:",
@@ -120,10 +106,7 @@ navigation.replace("MatchingDriver", {
       //     error.message
       // );
 
-      Alert.alert(
-        "Error",
-        "Failed to fetch nearby drivers"
-      );
+      Alert.alert('Error', 'Failed to fetch nearby drivers');
     } finally {
       setLoading(false);
     }
@@ -132,9 +115,7 @@ navigation.replace("MatchingDriver", {
   if (!pickupLat || !pickupLng) {
     return (
       <View style={styles.center}>
-        <Text>
-          Waiting for location...
-        </Text>
+        <Text>Waiting for location...</Text>
       </View>
     );
   }
@@ -171,101 +152,71 @@ navigation.replace("MatchingDriver", {
         />
 
         {/* Destination Marker */}
-        {destinationLat &&
-          destinationLng && (
-            <Marker
-              coordinate={{
-                latitude: Number(
-                  destinationLat
-                ),
-                longitude: Number(
-                  destinationLng
-                ),
-              }}
-              title="Destination"
-              description={
-                destination
-              }
-              pinColor="green"
-            />
-          )}
+        {destinationLat && destinationLng && (
+          <Marker
+            coordinate={{
+              latitude: Number(destinationLat),
+              longitude: Number(destinationLng),
+            }}
+            title="Destination"
+            description={destination}
+            pinColor="green"
+          />
+        )}
 
         {/* Route */}
-        {destinationLat &&
-          destinationLng && (
-            <MapViewDirections
-              origin={{
-                latitude: Number(
-                  pickupLat
-                ),
-                longitude: Number(
-                  pickupLng
-                ),
-              }}
-              destination={{
-                latitude: Number(
-                  destinationLat
-                ),
-                longitude: Number(
-                  destinationLng
-                ),
-              }}
-              apikey={
-                GOOGLE_MAPS_API_KEY
-              }
-              strokeWidth={5}
-              strokeColor="blue"
-              onReady={(result) => {
-                // console.log(
-                //   "Distance:",
-                //   result.distance,
-                //   "km"
-                // );
+        {destinationLat && destinationLng && (
+          <MapViewDirections
+            origin={{
+              latitude: Number(pickupLat),
+              longitude: Number(pickupLng),
+            }}
+            destination={{
+              latitude: Number(destinationLat),
+              longitude: Number(destinationLng),
+            }}
+            apikey={GOOGLE_MAPS_API_KEY}
+            strokeWidth={5}
+            strokeColor="blue"
+            onReady={result => {
+              // console.log(
+              //   "Distance:",
+              //   result.distance,
+              //   "km"
+              // );
 
-                // console.log(
-                //   "Duration:",
-                //   result.duration,
-                //   "mins"
-                // );
+              // console.log(
+              //   "Duration:",
+              //   result.duration,
+              //   "mins"
+              // );
 
-                mapRef.current?.fitToCoordinates(
-                  result.coordinates,
-                  {
-                    edgePadding: {
-                      top: 80,
-                      right: 80,
-                      bottom: 300,
-                      left: 80,
-                    },
-                    animated: true,
-                  }
-                );
-              }}
-              onError={(error) => {
-                // console.log(
-                //   "DIRECTIONS ERROR:",
-                //   error
-                // );
-              }}
-            />
-          )}
+              mapRef.current?.fitToCoordinates(result.coordinates, {
+                edgePadding: {
+                  top: 80,
+                  right: 80,
+                  bottom: 300,
+                  left: 80,
+                },
+                animated: true,
+              });
+            }}
+            onError={error => {
+              // console.log(
+              //   "DIRECTIONS ERROR:",
+              //   error
+              // );
+            }}
+          />
+        )}
 
         {/* Nearby Drivers */}
-        {drivers.map((driver) => {
-          const lat = Number(
-            driver?.location
-              ?.coordinates?.[1]
-          );
+        {drivers.map(driver => {
+          const lat = Number(driver?.location?.coordinates?.[1]);
 
-          const lng = Number(
-            driver?.location
-              ?.coordinates?.[0]
-          );
+          const lng = Number(driver?.location?.coordinates?.[0]);
 
-          if (
-            isNaN(lat) ||
-            isNaN(lng)
-          ) {
+          if (isNaN(lat) || isNaN(lng)) {
             return null;
           }
 
@@ -276,17 +227,14 @@ navigation.replace("MatchingDriver", {
                 latitude: lat,
                 longitude: lng,
               }}
-              title={
-                driver.fullname
-              }
+              title={driver.fullname}
             >
               <Image
-                source={require("../assets/car.png")}
+                source={require('../assets/car.png')}
                 style={{
                   width: 70,
                   height: 45,
-                  resizeMode:
-                    "contain",
+                  resizeMode: 'contain',
                 }}
               />
             </Marker>
@@ -296,46 +244,29 @@ navigation.replace("MatchingDriver", {
 
       {/* Ride Information Card */}
       <View style={styles.infoCard}>
-        <Image
-          source={require("../assets/car.png")}
-          style={styles.carImage}
-        />
+        <Image source={require('../assets/car.png')} style={styles.carImage} />
 
-        <Text style={styles.infoTitle}>
-          Ride Details
-        </Text>
+        <Text style={styles.infoTitle}>Ride Details</Text>
 
-        <Text style={styles.infoText}>
-          Pickup: {pickup}
-        </Text>
+        <Text style={styles.infoText}>Pickup: {pickup}</Text>
 
-        <Text style={styles.infoText}>
-          Dropoff: {destination}
-        </Text>
+        <Text style={styles.infoText}>Dropoff: {destination}</Text>
 
-        <Text style={styles.infoText}>
-          Distance: {distance} km
-        </Text>
+        <Text style={styles.infoText}>Distance: {distance} km</Text>
 
-        <Text style={styles.infoText}>
-          Duration: {duration} min
-        </Text>
+        <Text style={styles.infoText}>Duration: {duration} min</Text>
 
-        <Text style={styles.fareText}>
-          Fare: ₹{fare}
-        </Text>
+        <Text style={styles.fareText}>Fare: ₹{fare}</Text>
 
         <TouchableOpacity
-  style={styles.confirmBtn}
-  onPress={handleConfirmRide}
-  disabled={creatingRide}
->
-  <Text style={styles.confirmText}>
-    {creatingRide
-      ? "Creating Ride..."
-      : "Confirm Ride"}
-  </Text>
-</TouchableOpacity>
+          style={styles.confirmBtn}
+          onPress={handleConfirmRide}
+          disabled={creatingRide}
+        >
+          <Text style={styles.confirmText}>
+            {creatingRide ? 'Creating Ride...' : 'Confirm Ride'}
+          </Text>
+        </TouchableOpacity>
       </View>
     </View>
   );
@@ -354,16 +285,16 @@ const styles = StyleSheet.create({
 
   center: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 
   infoCard: {
-    position: "absolute",
+    position: 'absolute',
     bottom: 20,
     left: 20,
     right: 20,
-    backgroundColor: "#fff",
+    backgroundColor: '#fff',
     borderRadius: 20,
     padding: 16,
     elevation: 6,
@@ -372,15 +303,15 @@ const styles = StyleSheet.create({
   carImage: {
     width: 120,
     height: 70,
-    resizeMode: "contain",
-    alignSelf: "center",
+    resizeMode: 'contain',
+    alignSelf: 'center',
     marginBottom: 10,
   },
 
   infoTitle: {
     fontSize: 18,
-    fontWeight: "700",
-    textAlign: "center",
+    fontWeight: '700',
+    textAlign: 'center',
     marginBottom: 10,
   },
 
@@ -391,24 +322,23 @@ const styles = StyleSheet.create({
 
   fareText: {
     fontSize: 22,
-    fontWeight: "bold",
-    color: "green",
+    fontWeight: 'bold',
+    color: 'green',
     marginTop: 10,
-    textAlign: "center",
+    textAlign: 'center',
   },
 
   confirmBtn: {
-  marginTop: 15,
-  backgroundColor: "#000",
-  paddingVertical: 14,
-  borderRadius: 12,
-  alignItems: "center",
-},
+    marginTop: 15,
+    backgroundColor: '#000',
+    paddingVertical: 14,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
 
-confirmText: {
-  color: "#fff",
-  fontSize: 16,
-  fontWeight: "bold",
-},
+  confirmText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
 });
-

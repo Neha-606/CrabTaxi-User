@@ -5,14 +5,13 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  Alert
+  Alert,
 } from 'react-native';
 import { setLastPaymentMethod } from '../utils/PaymentStore';
 import { ThemeContext } from '../Theme/ThemeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 
 export default function DebitCard({ navigation }) {
-
   const { theme } = useContext(ThemeContext);
 
   const [cardNumber, setCardNumber] = useState('');
@@ -50,14 +49,12 @@ export default function DebitCard({ navigation }) {
     if (!valid) return;
 
     setLastPaymentMethod('DebitCard');
-    Alert.alert("Payment successful");
+    Alert.alert('Payment successful');
   };
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
-
       <View style={[styles.card, { backgroundColor: theme.card }]}>
-
         <TouchableOpacity
           style={styles.header}
           onPress={() => navigation.navigate('PaymentMethod')}
@@ -73,24 +70,22 @@ export default function DebitCard({ navigation }) {
           </Text>
         </TouchableOpacity>
 
-        <Text style={[styles.label, { color: theme.text }]}>
-          Card Number
-        </Text>
+        <Text style={[styles.label, { color: theme.text }]}>Card Number</Text>
         <TextInput
           style={[
             styles.input,
             {
               borderColor: theme.primary,
               backgroundColor: theme.inputBackground,
-              color: theme.text
+              color: theme.text,
             },
-            cardNumberError ? styles.errorInput : null
+            cardNumberError ? styles.errorInput : null,
           ]}
           placeholder="xxxx xxxx xxxx xxxx"
           placeholderTextColor={theme.placeholder}
           keyboardType="numeric"
           maxLength={16}
-          onChangeText={(text) => {
+          onChangeText={text => {
             setCardNumber(text.replace(/[^0-9]/g, ''));
             setCardNumberError('');
           }}
@@ -100,25 +95,22 @@ export default function DebitCard({ navigation }) {
         ) : null}
 
         <View style={styles.row}>
-
           <View style={{ flex: 1, marginRight: 10 }}>
-            <Text style={[styles.label, { color: theme.text }]}>
-              Expiry
-            </Text>
+            <Text style={[styles.label, { color: theme.text }]}>Expiry</Text>
             <TextInput
               style={[
                 styles.input,
                 {
                   borderColor: theme.primary,
                   backgroundColor: theme.inputBackground,
-                  color: theme.text
+                  color: theme.text,
                 },
-                expiryError ? styles.errorInput : null
+                expiryError ? styles.errorInput : null,
               ]}
               placeholder="MM/YY"
               placeholderTextColor={theme.placeholder}
               maxLength={5}
-              onChangeText={(text) => {
+              onChangeText={text => {
                 setExpiry(text);
                 setExpiryError('');
               }}
@@ -130,36 +122,30 @@ export default function DebitCard({ navigation }) {
 
           {/* CVV */}
           <View style={{ flex: 1 }}>
-            <Text style={[styles.label, { color: theme.text }]}>
-              CVV
-            </Text>
+            <Text style={[styles.label, { color: theme.text }]}>CVV</Text>
             <TextInput
               style={[
                 styles.input,
                 {
                   borderColor: theme.primary,
                   backgroundColor: theme.inputBackground,
-                  color: theme.text
+                  color: theme.text,
                 },
-                cvvError ? styles.errorInput : null
+                cvvError ? styles.errorInput : null,
               ]}
               placeholder="123"
               placeholderTextColor={theme.placeholder}
               keyboardType="numeric"
               secureTextEntry
               maxLength={3}
-              onChangeText={(text) => {
+              onChangeText={text => {
                 setCvv(text.replace(/[^0-9]/g, ''));
                 setCvvError('');
               }}
             />
-            {cvvError ? (
-              <Text style={styles.errorText}>{cvvError}</Text>
-            ) : null}
+            {cvvError ? <Text style={styles.errorText}>{cvvError}</Text> : null}
           </View>
-
         </View>
-
       </View>
 
       {/* Pay Button */}
@@ -171,7 +157,6 @@ export default function DebitCard({ navigation }) {
           Pay Now
         </Text>
       </TouchableOpacity>
-
     </View>
   );
 }
@@ -202,14 +187,14 @@ const styles = StyleSheet.create({
   label: {
     marginTop: 12,
     fontSize: 16,
-    fontWeight: 'bold'
+    fontWeight: 'bold',
   },
 
   input: {
     borderWidth: 1,
     borderRadius: 10,
     padding: 14,
-    marginTop: 6
+    marginTop: 6,
   },
 
   row: {
@@ -222,18 +207,18 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginTop: 30,
     alignItems: 'center',
-    marginHorizontal: 40
+    marginHorizontal: 40,
   },
 
   card: {
     borderRadius: 20,
     padding: 30,
-    marginTop: 40
+    marginTop: 40,
   },
 
   btnText: {
     fontSize: 16,
-    fontWeight: 'bold'
+    fontWeight: 'bold',
   },
 
   errorInput: {

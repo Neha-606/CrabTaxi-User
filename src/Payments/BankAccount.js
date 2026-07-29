@@ -5,7 +5,7 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  Alert
+  Alert,
 } from 'react-native';
 import { setLastPaymentMethod } from '../utils/PaymentStore';
 import { ThemeContext } from '../Theme/ThemeContext';
@@ -13,7 +13,6 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { useFocusEffect } from '@react-navigation/native';
 
 export default function BankAccount({ navigation }) {
-
   const { theme } = useContext(ThemeContext);
 
   const [bankName, setBankName] = useState('');
@@ -30,55 +29,55 @@ export default function BankAccount({ navigation }) {
 
   const resetForm = () => {
     setAccountNumber('');
-    setAccountNumberError('')
+    setAccountNumberError('');
     setBankName('');
-    setBankNameError('')
-    setHolderName('')
-    setHolderNameError('')
-    setInstitutionNo('')
-    setInstitutionNoError('')
+    setBankNameError('');
+    setHolderName('');
+    setHolderNameError('');
+    setInstitutionNo('');
+    setInstitutionNoError('');
     setTransitNo('');
-    setTransitNoError('')
-  }
+    setTransitNoError('');
+  };
 
-  useFocusEffect( (
-    useCallback( () => {
+  useFocusEffect(
+    useCallback(() => {
       resetForm();
-    }, [])
-  ))
+    }, []),
+  );
 
   const handleProceed = () => {
     let valid = true;
 
     if (!bankName) {
-      setBankNameError('Bank name is required')
+      setBankNameError('Bank name is required');
       valid = false;
     } else {
       setBankNameError('');
     }
     if (!holderName) {
-      setHolderNameError("Account holdername is required")
+      setHolderNameError('Account holdername is required');
       valid = false;
     } else {
       setHolderNameError('');
     }
     if (!accountNumber) {
-      setAccountNumberError('Account number is required')
+      setAccountNumberError('Account number is required');
       valid = false;
     } else {
-      setAccountNumberError('')
+      setAccountNumberError('');
     }
     if (!transitNo) {
       setTransitNoError('Transit number is required');
       valid = false;
     } else {
-      setTransitNoError('')
+      setTransitNoError('');
     }
     if (!institutionNo) {
       setInstitutionNoError('Institution number is required');
       valid = false;
     } else {
-      setInstitutionNoError('')
+      setInstitutionNoError('');
     }
 
     if (!valid) {
@@ -86,14 +85,13 @@ export default function BankAccount({ navigation }) {
     }
 
     // setLastPaymentMethod('BankAccount');
-    Alert.alert("Account created successfully");
+    Alert.alert('Account created successfully');
 
     resetForm();
   };
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
-
       <TouchableOpacity
         style={styles.header}
         onPress={() => navigation.navigate('PaymentMethod')}
@@ -109,29 +107,21 @@ export default function BankAccount({ navigation }) {
         </Text>
       </TouchableOpacity>
 
-      <View
-        style={[
-          styles.card,
-          { backgroundColor: theme.card }
-        ]}
-      >
-
-        <Text style={[styles.label, { color: theme.text }]}>
-          Bank Name
-        </Text>
+      <View style={[styles.card, { backgroundColor: theme.card }]}>
+        <Text style={[styles.label, { color: theme.text }]}>Bank Name</Text>
         <TextInput
           style={[
             styles.input,
             {
               borderColor: theme.primary,
               backgroundColor: theme.inputBackground,
-              color: theme.text
+              color: theme.text,
             },
-            bankNameError ? styles.errorInput : null
+            bankNameError ? styles.errorInput : null,
           ]}
           placeholder="Royal Bank of Canada"
           placeholderTextColor={theme.placeholder}
-          onChangeText={(text) => {
+          onChangeText={text => {
             setBankName(text);
             setBankNameError('');
           }}
@@ -151,23 +141,20 @@ export default function BankAccount({ navigation }) {
             {
               borderColor: theme.primary,
               backgroundColor: theme.inputBackground,
-              color: theme.text
+              color: theme.text,
             },
-            holderNameError ? styles.errorInput : null
-
+            holderNameError ? styles.errorInput : null,
           ]}
           placeholder="Full Name"
           placeholderTextColor={theme.placeholder}
-          onChangeText={(text) => {
+          onChangeText={text => {
             setHolderName(text);
-            setHolderNameError('')
+            setHolderNameError('');
           }}
           value={holderName}
         />
         {holderNameError ? (
-          <Text style={styles.errorText}>
-            {holderNameError}
-          </Text>
+          <Text style={styles.errorText}>{holderNameError}</Text>
         ) : null}
 
         <Text style={[styles.label, { color: theme.text }]}>
@@ -179,50 +166,44 @@ export default function BankAccount({ navigation }) {
             {
               borderColor: theme.primary,
               backgroundColor: theme.inputBackground,
-              color: theme.text
+              color: theme.text,
             },
-            accountNumberError ? styles.errorInput : null
+            accountNumberError ? styles.errorInput : null,
           ]}
           keyboardType="numeric"
           placeholder="**** 123"
           placeholderTextColor={theme.placeholder}
-          onChangeText={(text) => {
+          onChangeText={text => {
             setAccountNumber(text);
-            setAccountNumberError('')
+            setAccountNumberError('');
           }}
           value={accountNumber}
         />
         {accountNumberError ? (
-          <Text style={styles.errorText}>
-            {accountNumberError}
-          </Text>
+          <Text style={styles.errorText}>{accountNumberError}</Text>
         ) : null}
-        <Text style={[styles.label, { color: theme.text }]}>
-          Transit No
-        </Text>
+        <Text style={[styles.label, { color: theme.text }]}>Transit No</Text>
         <TextInput
           style={[
             styles.input,
             {
               borderColor: theme.primary,
               backgroundColor: theme.inputBackground,
-              color: theme.text
+              color: theme.text,
             },
-            transitNoError ? styles.errorInput : null
+            transitNoError ? styles.errorInput : null,
           ]}
           keyboardType="numeric"
           placeholder="12345"
           placeholderTextColor={theme.placeholder}
-          onChangeText={(text) => {
+          onChangeText={text => {
             setTransitNo(text);
-            setTransitNoError('')
+            setTransitNoError('');
           }}
           value={transitNo}
         />
         {transitNoError ? (
-          <Text style={styles.errorText}>
-            {transitNoError}
-          </Text>
+          <Text style={styles.errorText}>{transitNoError}</Text>
         ) : null}
 
         <Text style={[styles.label, { color: theme.text }]}>
@@ -234,37 +215,31 @@ export default function BankAccount({ navigation }) {
             {
               borderColor: theme.primary,
               backgroundColor: theme.inputBackground,
-              color: theme.text
+              color: theme.text,
             },
-            institutionNoError ? styles.errorInput : null
+            institutionNoError ? styles.errorInput : null,
           ]}
           keyboardType="numeric"
           placeholder="123"
           placeholderTextColor={theme.placeholder}
-          onChangeText={(text) => {
-            setInstitutionNo(text)
-            setInstitutionNoError('')
+          onChangeText={text => {
+            setInstitutionNo(text);
+            setInstitutionNoError('');
           }}
           value={institutionNo}
         />
         {institutionNoError ? (
-          <Text style={styles.errorText}>
-            {institutionNoError}
-          </Text>
+          <Text style={styles.errorText}>{institutionNoError}</Text>
         ) : null}
 
         <TouchableOpacity
-          style={[
-            styles.button,
-            { backgroundColor: theme.primary }
-          ]}
+          style={[styles.button, { backgroundColor: theme.primary }]}
           onPress={handleProceed}
         >
           <Text style={[styles.btnText, { color: theme.buttonText }]}>
             Proceed
           </Text>
         </TouchableOpacity>
-
       </View>
     </View>
   );
@@ -273,12 +248,11 @@ export default function BankAccount({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 20
+    padding: 20,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-
   },
 
   closeIcon: {
@@ -295,21 +269,21 @@ const styles = StyleSheet.create({
   label: {
     marginTop: 12,
     fontSize: 18,
-    fontWeight: "bold",
+    fontWeight: 'bold',
   },
 
   input: {
     borderWidth: 2,
     borderRadius: 9,
     padding: 12,
-    marginTop: 6
+    marginTop: 6,
   },
 
   button: {
     padding: 16,
     borderRadius: 8,
     marginTop: 30,
-    alignItems: 'center'
+    alignItems: 'center',
   },
 
   card: {
@@ -319,7 +293,7 @@ const styles = StyleSheet.create({
 
   btnText: {
     fontWeight: 'bold',
-    fontSize: 16
+    fontSize: 16,
   },
   errorInput: {
     borderColor: 'red',

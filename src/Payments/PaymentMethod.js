@@ -4,21 +4,18 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { ThemeContext } from '../Theme/ThemeContext';
 
 const PaymentMethod = ({ navigation }) => {
-
   const { theme } = useContext(ThemeContext);
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
-
       <TouchableOpacity
         style={styles.header}
-        onPress={() => navigation.goBack()
-        }
+        onPress={() => navigation.goBack()}
       >
         <Icon
           name="close"
           size={28}
-          color={"red"}
+          color={'red'}
           style={{ borderWidth: 2, borderColor: theme.primary, padding: 4 }}
         />
         <Text style={[styles.headerText, { color: theme.primary }]}>
@@ -32,48 +29,28 @@ const PaymentMethod = ({ navigation }) => {
         </Text>
 
         <TouchableOpacity
-          style={[
-            styles.item,
-            { borderColor: theme.primary }
-          ]}
-          onPress={() => navigation.navigate("BankAccount")}
+          style={[styles.item, { borderColor: theme.primary }]}
+          onPress={() => navigation.navigate('BankAccount')}
         >
           <Text style={[styles.itemText, { color: theme.text }]}>
             Bank Transfer
           </Text>
-          <Icon
-            name="card-outline"
-            size={24}
-            color={theme.primary}
-          />
+          <Icon name="card-outline" size={24} color={theme.primary} />
         </TouchableOpacity>
 
- 
         <TouchableOpacity
-          style={[
-            styles.item,
-            { borderColor: theme.primary }
-          ]}
-          onPress={() => navigation.navigate("DebitCard")}
+          style={[styles.item, { borderColor: theme.primary }]}
+          onPress={() => navigation.navigate('DebitCard')}
         >
           <Text style={[styles.itemText, { color: theme.text }]}>
             Debit Card
           </Text>
-          <Icon
-            name="card-outline"
-            size={24}
-            color={theme.primary}
-          />
+          <Icon name="card-outline" size={24} color={theme.primary} />
         </TouchableOpacity>
 
-
         <TouchableOpacity
-          style={[
-            styles.item,
-            { borderColor: theme.primary }
-          ]}
+          style={[styles.item, { borderColor: theme.primary }]}
           onPress={() => navigation.navigate('Etransfer')}
-        
         >
           <Text style={[styles.itemText, { color: theme.text }]}>
             E - Transfer
@@ -84,7 +61,6 @@ const PaymentMethod = ({ navigation }) => {
             color={theme.primary}
           />
         </TouchableOpacity>
-
       </View>
     </View>
   );

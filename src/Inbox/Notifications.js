@@ -1,15 +1,13 @@
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
-import React, { useContext } from 'react'
-import Icon from 'react-native-vector-icons/Ionicons'
-import { ThemeContext } from '../Theme/ThemeContext'
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import React, { useContext } from 'react';
+import Icon from 'react-native-vector-icons/Ionicons';
+import { ThemeContext } from '../Theme/ThemeContext';
 
 const Notifications = ({ navigation }) => {
-
-  const { theme } = useContext(ThemeContext)
+  const { theme } = useContext(ThemeContext);
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
-
       <TouchableOpacity
         style={styles.header}
         onPress={() => navigation.goBack()}
@@ -27,15 +25,15 @@ const Notifications = ({ navigation }) => {
       </TouchableOpacity>
 
       <View>
-        {[1,2,3,4,5].map((item, index) => (
+        {[1, 2, 3, 4, 5].map((item, index) => (
           <TouchableOpacity
             key={index}
             style={[
               styles.item,
               {
                 borderColor: theme.primary,
-                backgroundColor: theme.card
-              }
+                backgroundColor: theme.card,
+              },
             ]}
           >
             <Text style={[styles.itemText, { color: theme.text }]}>
@@ -50,10 +48,9 @@ const Notifications = ({ navigation }) => {
           </TouchableOpacity>
         ))}
       </View>
-
     </View>
-  )
-}
+  );
+};
 
 const styles = StyleSheet.create({
   container: {
@@ -90,6 +87,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '600',
   },
-})
+});
 
-export default Notifications
+export default Notifications;

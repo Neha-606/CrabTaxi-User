@@ -1,54 +1,60 @@
-import { View, Text, TouchableOpacity, FlatList, StyleSheet, Modal } from 'react-native'
-import React, { useState, useContext } from 'react'
-import { SafeAreaView } from 'react-native-safe-area-context'
-import Icon from 'react-native-vector-icons/Ionicons'
-import { ThemeContext } from '../Theme/ThemeContext'
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  FlatList,
+  StyleSheet,
+  Modal,
+} from 'react-native';
+import React, { useState, useContext } from 'react';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Icon from 'react-native-vector-icons/Ionicons';
+import { ThemeContext } from '../Theme/ThemeContext';
 
 const initialMessages = [
   { id: '1', name: 'Adeline Palmerston', message: 'Thank you' },
   { id: '2', name: 'Daniel Gallego', message: "Wow, that's amazing" },
-  { id: '3', name: "Juliana Silva", message: "Nice works" },
-  { id: '4', name: "Pedro Fernandes", message: "OK, see you tomorrow" },
-  { id: '5', name: "Korina Villanueva", message: "I am fine, how about you?" },
-]
+  { id: '3', name: 'Juliana Silva', message: 'Nice works' },
+  { id: '4', name: 'Pedro Fernandes', message: 'OK, see you tomorrow' },
+  { id: '5', name: 'Korina Villanueva', message: 'I am fine, how about you?' },
+];
 
 const MessagesScreen = ({ navigation }) => {
+  const { theme } = useContext(ThemeContext);
 
-  const { theme } = useContext(ThemeContext)
+  const [messages, setMessages] = useState(initialMessages);
+  const [menuVisible, setMenuVisible] = useState(false);
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState([]);
 
-  const [messages, setMessages] = useState(initialMessages)
-  const [menuVisible, setMenuVisible] = useState(false)
-  const [selectMode, setSelectMode] = useState(false)
-  const [selectedIds, setSelectedIds] = useState([])
-
-  const toggleSelect = (id) => {
+  const toggleSelect = id => {
     setSelectedIds(prev =>
-      prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]
-    )
-  }
+      prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id],
+    );
+  };
 
   const deleteSelected = () => {
-    setMessages(prev => prev.filter(item => !selectedIds.includes(item.id)))
-    setSelectedIds([])
-    setSelectMode(false)
-  }
+    setMessages(prev => prev.filter(item => !selectedIds.includes(item.id)));
+    setSelectedIds([]);
+    setSelectMode(false);
+  };
 
   const deleteAll = () => {
-    setMessages([])
-    setMenuVisible(false)
-  }
+    setMessages([]);
+    setMenuVisible(false);
+  };
 
   const renderItem = ({ item }) => {
-    const selected = selectedIds.includes(item.id)
+    const selected = selectedIds.includes(item.id);
 
     return (
       <TouchableOpacity
         style={styles.messageRow}
         onPress={() => {
           if (selectMode) {
-            toggleSelect(item.id)
+            toggleSelect(item.id);
           } else {
-            navigation.navigate('ChatScreen')
+            navigation.navigate('ChatScreen');
           }
         }}
       >
@@ -70,12 +76,13 @@ const MessagesScreen = ({ navigation }) => {
           </Text>
         </View>
       </TouchableOpacity>
-    )
-  }
+    );
+  };
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
-
+    <SafeAreaView
+      style={[styles.container, { backgroundColor: theme.background }]}
+    >
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
@@ -97,9 +104,9 @@ const MessagesScreen = ({ navigation }) => {
           data={messages}
           keyExtractor={item => item.id}
           renderItem={renderItem}
-          ItemSeparatorComponent={() =>
+          ItemSeparatorComponent={() => (
             <View style={[styles.divider, { backgroundColor: theme.border }]} />
-          }
+          )}
         />
       </View>
 
@@ -121,8 +128,8 @@ const MessagesScreen = ({ navigation }) => {
           <View style={[styles.menuBox, { backgroundColor: theme.card }]}>
             <TouchableOpacity
               onPress={() => {
-                setSelectMode(true)
-                setMenuVisible(false)
+                setSelectMode(true);
+                setMenuVisible(false);
               }}
             >
               <Text style={[styles.menuItem, { color: theme.text }]}>
@@ -138,10 +145,9 @@ const MessagesScreen = ({ navigation }) => {
           </View>
         </TouchableOpacity>
       </Modal>
-
     </SafeAreaView>
-  )
-}
+  );
+};
 
 const styles = StyleSheet.create({
   container: {
@@ -172,14 +178,14 @@ const styles = StyleSheet.create({
   },
 
   messageRow: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingVertical: 12,
   },
 
   name: {
     fontSize: 18,
-    fontWeight: "600",
+    fontWeight: '600',
   },
 
   message: {
@@ -221,6 +227,6 @@ const styles = StyleSheet.create({
     padding: 12,
     fontSize: 15,
   },
-})
+});
 
-export default MessagesScreen
+export default MessagesScreen;

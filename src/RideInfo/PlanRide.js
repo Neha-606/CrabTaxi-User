@@ -48,7 +48,7 @@ const PlanRide = ({ navigation }) => {
         // socket.emit('registerUser', {
         //   userId: user._id,
         // });
-        socket.emit("user-online", user._id);
+        socket.emit('user-online', user._id);
       } else {
         // console.log('USER NOT AVAILABLE');
       }

@@ -1,9 +1,14 @@
 import React, { useContext } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Linking } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Linking,
+} from 'react-native';
 import { ThemeContext } from '../Theme/ThemeContext';
 
 export default function CallSupportScreen() {
-
   const { theme } = useContext(ThemeContext);
 
   const handleCall = () => {
@@ -12,7 +17,6 @@ export default function CallSupportScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
-
       {/* Title */}
       <Text style={[styles.header, { color: theme.primary }]}>
         Call Support
@@ -46,7 +50,6 @@ export default function CallSupportScreen() {
           Call Now
         </Text>
       </TouchableOpacity>
-
     </View>
   );
 }
@@ -55,21 +58,21 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 20,
-    paddingTop: 40
+    paddingTop: 40,
   },
 
   header: {
     textAlign: 'center',
     fontSize: 30,
     fontWeight: '600',
-    marginBottom: 25
+    marginBottom: 25,
   },
 
   card: {
     borderWidth: 3,
     borderRadius: 12,
     padding: 20,
-    marginTop: 30
+    marginTop: 30,
   },
 
   question: {
@@ -87,17 +90,17 @@ const styles = StyleSheet.create({
   },
 
   bold: {
-    fontWeight: '700'
+    fontWeight: '700',
   },
 
   label: {
     fontSize: 18,
-    marginBottom: 4
+    marginBottom: 4,
   },
 
   phone: {
     fontSize: 18,
-    fontWeight: '600'
+    fontWeight: '600',
   },
 
   button: {
@@ -113,5 +116,5 @@ const styles = StyleSheet.create({
   buttonText: {
     fontSize: 18,
     fontWeight: '600',
-  }
+  },
 });

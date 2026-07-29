@@ -155,41 +155,41 @@ const Login = ({ navigation }) => {
               <Text style={styles.errorText}>{emailError}</Text>
             ) : null}
 
-           {/* Password Input */}
-<View
-  style={[
-    styles.inputContainer,
-    passwordError ? styles.errorInput : null,
-  ]}
->
-  <TextInput
-    style={styles.input}
-    placeholder="Enter Password"
-    placeholderTextColor="#000"
-    value={password}
-    onChangeText={text => {
-      setPassword(text);
-      setPasswordError('');
-    }}
-    secureTextEntry={!showPassword}
-    autoCapitalize="none"
-  />
+            {/* Password Input */}
+            <View
+              style={[
+                styles.inputContainer,
+                passwordError ? styles.errorInput : null,
+              ]}
+            >
+              <TextInput
+                style={styles.input}
+                placeholder="Enter Password"
+                placeholderTextColor="#000"
+                value={password}
+                onChangeText={text => {
+                  setPassword(text);
+                  setPasswordError('');
+                }}
+                secureTextEntry={!showPassword}
+                autoCapitalize="none"
+              />
 
-  <TouchableOpacity
-    onPress={() => setShowPassword(!showPassword)}
-    style={styles.inputIcon}
-  >
-    <Icon
-      name={showPassword ? 'eye-off' : 'eye'}
-      size={22}
-      color="#00bf63"
-    />
-  </TouchableOpacity>
-</View>
+              <TouchableOpacity
+                onPress={() => setShowPassword(!showPassword)}
+                style={styles.inputIcon}
+              >
+                <Icon
+                  name={showPassword ? 'eye-off' : 'eye'}
+                  size={22}
+                  color="#00bf63"
+                />
+              </TouchableOpacity>
+            </View>
 
-{passwordError ? (
-  <Text style={styles.errorText}>{passwordError}</Text>
-) : null}
+            {passwordError ? (
+              <Text style={styles.errorText}>{passwordError}</Text>
+            ) : null}
 
             <TouchableOpacity onPress={handleForgotPassword}>
               <Text style={{ color: 'blue' }}>Forgot Password?</Text>
@@ -268,11 +268,11 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginBottom: 10,
   },
-inputIcon: {
-  paddingHorizontal: 15,
-  justifyContent: 'center',
-  alignItems: 'center',
-},
+  inputIcon: {
+    paddingHorizontal: 15,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   input: {
     flex: 1,
     padding: 14,

@@ -34,7 +34,7 @@ export const createRide = async rideData => {
   }
 };
 
-// 👤 UPDATE RIDER PROFILE
+//  UPDATE RIDER PROFILE
 export const updateRiderProfile = async formData => {
   try {
     const token = await AsyncStorage.getItem('token');
@@ -60,7 +60,7 @@ export const updateRiderProfile = async formData => {
   }
 };
 
-// 📞 CHANGE PHONE NUMBER
+//  CHANGE PHONE NUMBER
 export const changePhoneNumber = async data => {
   try {
     const token = await AsyncStorage.getItem('token');
@@ -83,7 +83,7 @@ export const changePhoneNumber = async data => {
   }
 };
 
-// 👤 GET RIDER PROFILE
+//  GET RIDER PROFILE
 export const getRiderProfile = async () => {
   try {
     const token = await AsyncStorage.getItem('token');
@@ -104,7 +104,7 @@ export const getRiderProfile = async () => {
   }
 };
 
-// 🚖 GET NEARBY DRIVERS
+//  GET NEARBY DRIVERS
 export const getNearbyDrivers = async (lat, lng) => {
   try {
     const token = await AsyncStorage.getItem('token');

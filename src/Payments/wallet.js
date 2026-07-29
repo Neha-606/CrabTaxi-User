@@ -4,12 +4,10 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { ThemeContext } from '../Theme/ThemeContext';
 
 const Wallet = ({ navigation }) => {
-
   const { theme } = useContext(ThemeContext);
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
-
       <TouchableOpacity
         style={styles.header}
         onPress={() => navigation.goBack()}
@@ -25,27 +23,17 @@ const Wallet = ({ navigation }) => {
         </Text>
       </TouchableOpacity>
 
-      <View
-        style={[
-          styles.balanceContainer,
-          { borderColor: theme.primary }
-        ]}
-      >
+      <View style={[styles.balanceContainer, { borderColor: theme.primary }]}>
         <Text style={[styles.balanceLabel, { color: theme.text }]}>
           Balance
         </Text>
 
-        <Text style={[styles.balance, { color: theme.primary }]}>
-          $12.00
-        </Text>
+        <Text style={[styles.balance, { color: theme.primary }]}>$12.00</Text>
       </View>
 
       <TouchableOpacity
-        style={[
-          styles.rechargeBtn,
-          { backgroundColor: theme.primary }
-        ]}
-        onPress={()=>navigation.navigate('PaymentMethod')}
+        style={[styles.rechargeBtn, { backgroundColor: theme.primary }]}
+        onPress={() => navigation.navigate('PaymentMethod')}
       >
         <Text style={[styles.rechargeText, { color: theme.buttonText }]}>
           RECHARGE YOUR WALLET
@@ -53,30 +41,19 @@ const Wallet = ({ navigation }) => {
       </TouchableOpacity>
 
       <TouchableOpacity
-        style={[
-          styles.voucherBtn,
-          { borderColor: theme.primary }
-        ]}
+        style={[styles.voucherBtn, { borderColor: theme.primary }]}
       >
         <Text style={[styles.rechargeText, { color: theme.text }]}>
           HAVE A VOUCHER?
         </Text>
       </TouchableOpacity>
 
-      <Text
-        style={[
-          styles.transactionHistory,
-          { color: theme.text }
-        ]}
-      >
+      <Text style={[styles.transactionHistory, { color: theme.text }]}>
         Transaction History
       </Text>
 
       <TouchableOpacity
-        style={[
-          styles.transactionItem,
-          { borderColor: theme.primary }
-        ]}
+        style={[styles.transactionItem, { borderColor: theme.primary }]}
       >
         <Text style={[styles.transactionText, { color: theme.text }]}>
           Ride 1
@@ -87,10 +64,7 @@ const Wallet = ({ navigation }) => {
       </TouchableOpacity>
 
       <TouchableOpacity
-        style={[
-          styles.transactionItem,
-          { borderColor: theme.primary }
-        ]}
+        style={[styles.transactionItem, { borderColor: theme.primary }]}
       >
         <Text style={[styles.transactionText, { color: theme.text }]}>
           Platform Fee
@@ -99,7 +73,6 @@ const Wallet = ({ navigation }) => {
           -$5.00
         </Text>
       </TouchableOpacity>
-
     </View>
   );
 };

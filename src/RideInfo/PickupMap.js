@@ -10,78 +10,73 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemeContext } from '../Theme/ThemeContext';
 import { getDriverDetails } from '../api/rideApi';
 
-import {
-  Linking,
-  Alert,
-  Modal,
-  TextInput,
-} from 'react-native';
+import { Linking, Alert, Modal, TextInput } from 'react-native';
 import socket from '../utils/socket';
 import getDistance from '../utils/distanceHelper';
 import { createRoom } from '../api/chatApi';
-import { AuthContext } from "../context/AuthContext";
+import { AuthContext } from '../context/AuthContext';
 
 const GOOGLE_MAPS_APIKEY = 'AIzaSyBpvvYTAHDS9Led16ScxnJELmRPAX7sOic';
 
 const PickupMap = ({ route, navigation }) => {
-  console.log("PickupMap Socket:", socket.id);
-  console.count("PickupMap Render");
+  console.log('PickupMap Socket:', socket.id);
+  console.count('PickupMap Render');
 
   useEffect(() => {
-  console.log("PickupMap Mounted");
+    console.log('PickupMap Mounted');
 
-  return () => {
-    console.log("PickupMap Unmounted");
-  };
-}, []);
-   const ride = route?.params?.ride;
-//   console.log("Route Params:", route?.params);
-// console.log("Ride:", ride);
+    return () => {
+      console.log('PickupMap Unmounted');
+    };
+  }, []);
+  const ride = route?.params?.ride;
+  //   console.log("Route Params:", route?.params);
+  // console.log("Ride:", ride);
 
-//   console.log("ROUTE =", route);
-// console.log("ROUTE PARAMS =", route?.params);
+  //   console.log("ROUTE =", route);
+  // console.log("ROUTE PARAMS =", route?.params);
 
   const { user } = useContext(AuthContext);
   useEffect(() => {
-  if (!user?._id) return;
+    if (!user?._id) return;
 
-  socket.emit("user-online", user._id);
+    socket.emit('user-online', user._id);
 
-  console.log("USER ONLINE AGAIN:", user._id);
-}, [user]);
+    console.log('USER ONLINE AGAIN:', user._id);
+  }, [user]);
 
   const [cancelModalVisible, setCancelModalVisible] = useState(false);
-const [reason, setReason] = useState("");
+  const [reason, setReason] = useState('');
 
   //Cancel ride
-const cancelRide = () => {
-  setCancelModalVisible(true);
-};
+  const cancelRide = () => {
+    setCancelModalVisible(true);
+  };
 
-// console.log("Ride Object:", ride);
-// console.log("Ride ID:", ride.rideId);
+  // console.log("Ride Object:", ride);
+  // console.log("Ride ID:", ride.rideId);
 
-const submitCancellation = () => {
-  if (!reason.trim()) {
-    Alert.alert("Reason Required", "Please enter a cancellation reason.");
-    return;
-  }
+  const submitCancellation = () => {
+    if (!reason.trim()) {
+      Alert.alert('Reason Required', 'Please enter a cancellation reason.');
+      return;
+    }
 
-  console.log("Passenger Cancel Request", {
-  rideId: ride.rideId,
-  passengerId: user._id,
-  cancellationReason: reason,
-});
+    console.log('Passenger Cancel Request', {
+      rideId: ride.rideId,
+      passengerId: user._id,
+      cancellationReason: reason,
+    });
 
-  socket.emit("cancelRideByPassenger", {
-    rideId: ride.rideId,
-    passengerId: user._id,
-    cancellationReason: reason.trim(),
-  });
+    socket.emit('cancelRideByPassenger', {
+      rideId: ride.rideId,
+      passengerId: user._id,
+      cancellationReason: reason.trim(),
+    });
 
-  setCancelModalVisible(false);
-  setReason("");
-};
+    setCancelModalVisible(false);
+    setReason('');
+  };
 
   //call driver
   const handleCallDriver = () => {
@@ -104,19 +99,17 @@ const submitCancellation = () => {
         rideId: ride.rideId,
       });
 
-console.log("FULL RESPONSE =", JSON.stringify(response.data, null, 2));
+      console.log('FULL RESPONSE =', JSON.stringify(response.data, null, 2));
 
-const room = response.data.data;
-      
+      const room = response.data.data;
+
       navigation.navigate('InboxStack', {
         screen: 'ChatScreen',
         params: {
           roomId: room._id,
           driver,
           ride,
-           passengerId: room.participants.find(
-      p => p.role === "USER"
-    ).userId,
+          passengerId: room.participants.find(p => p.role === 'USER').userId,
         },
       });
     } catch (error) {
@@ -126,147 +119,135 @@ const room = response.data.data;
     }
   };
 
- 
-
   const [driver, setDriver] = useState(null);
   const [loading, setLoading] = useState(true);
   const [driverLocation, setDriverLocation] = useState(null);
 
   useEffect(() => {
-  let mounted = true;
+    let mounted = true;
 
-  const fetchDriverDetails = async () => {
-    try {
-      console.log("Fetching Driver:", ride?.driverId);
+    const fetchDriverDetails = async () => {
+      try {
+        console.log('Fetching Driver:', ride?.driverId);
 
-      const response = await getDriverDetails(ride.driverId);
+        const response = await getDriverDetails(ride.driverId);
 
-      if (!mounted) return;
+        if (!mounted) return;
 
-      setDriver(response.data);
+        setDriver(response.data);
 
-      if (response.data?.driverProfile?.location) {
-        setDriverLocation({
-          latitude: response.data.driverProfile.location.coordinates[1],
-          longitude: response.data.driverProfile.location.coordinates[0],
-        });
+        if (response.data?.driverProfile?.location) {
+          setDriverLocation({
+            latitude: response.data.driverProfile.location.coordinates[1],
+            longitude: response.data.driverProfile.location.coordinates[0],
+          });
+        }
+      } catch (error) {
+        console.log(error.response?.data || error.message);
+      } finally {
+        if (mounted) {
+          setLoading(false);
+        }
       }
-    } catch (error) {
-      console.log(error.response?.data || error.message);
-    } finally {
-      if (mounted) {
-        setLoading(false);
-      }
-    }
-  };
+    };
 
-  fetchDriverDetails();
+    fetchDriverDetails();
 
-  return () => {
-    mounted = false;
-  };
-}, [ride?.driverId]);
+    return () => {
+      mounted = false;
+    };
+  }, [ride?.driverId]);
 
   //listen cancellation
-useEffect(() => {
-  const handleRideCancelled = data => {
-    console.log("INSIDE HANDLER");
-    console.log(data);
+  useEffect(() => {
+    const handleRideCancelled = data => {
+      console.log('INSIDE HANDLER');
+      console.log(data);
 
-    Alert.alert(
-      "Ride Cancelled",
-      data.message,
-      [
-        {
-          text: "OK",
-          onPress: () => navigation.popToTop(),
-        },
-      ],
-      { cancelable: false }
-    );
-  };
+      Alert.alert(
+        'Ride Cancelled',
+        data.message,
+        [
+          {
+            text: 'OK',
+            onPress: () => navigation.popToTop(),
+          },
+        ],
+        { cancelable: false },
+      );
+    };
 
-  console.log(
-    "Before:",
-    socket.listeners("rideCancelled").length
-  );
+    console.log('Before:', socket.listeners('rideCancelled').length);
 
-  socket.on("rideCancelled", handleRideCancelled);
+    socket.on('rideCancelled', handleRideCancelled);
 
-  console.log(
-    "After:",
-    socket.listeners("rideCancelled").length
-  );
+    console.log('After:', socket.listeners('rideCancelled').length);
 
-  return () => {
-    socket.off("rideCancelled", handleRideCancelled);
-  };
-}, [navigation]);
+    return () => {
+      socket.off('rideCancelled', handleRideCancelled);
+    };
+  }, [navigation]);
   //driver moved
-useEffect(() => {
-  const onDriverMoved = data => {
-    console.log("driverMoved:", data);
+  useEffect(() => {
+    const onDriverMoved = data => {
+      console.log('driverMoved:', data);
 
-    if (data.driverId !== ride?.driverId) {
-      return;
-    }
-
-    setDriverLocation(prev => {
-      if (
-        prev &&
-        prev.latitude === data.lat &&
-        prev.longitude === data.lng
-      ) {
-        return prev;
+      if (data.driverId !== ride?.driverId) {
+        return;
       }
 
-      return {
-        latitude: data.lat,
-        longitude: data.lng,
-      };
-    });
-  };
+      setDriverLocation(prev => {
+        if (prev && prev.latitude === data.lat && prev.longitude === data.lng) {
+          return prev;
+        }
 
-  socket.on("driverMoved", onDriverMoved);
+        return {
+          latitude: data.lat,
+          longitude: data.lng,
+        };
+      });
+    };
 
-  return () => {
-    socket.off("driverMoved", onDriverMoved);
-  };
-}, [ride?.driverId]);
+    socket.on('driverMoved', onDriverMoved);
+
+    return () => {
+      socket.off('driverMoved', onDriverMoved);
+    };
+  }, [ride?.driverId]);
   // Driver Arrived
   const [driverArrived, setDriverArrived] = useState(false);
 
- useEffect(() => {
-  if (!driverLocation || driverArrived) return;
+  useEffect(() => {
+    if (!driverLocation || driverArrived) return;
 
-  const distance = getDistance(
-    driverLocation.latitude,
-    driverLocation.longitude,
-    pickupLocation.latitude,
-    pickupLocation.longitude,
-  );
+    const distance = getDistance(
+      driverLocation.latitude,
+      driverLocation.longitude,
+      pickupLocation.latitude,
+      pickupLocation.longitude,
+    );
 
-  console.log("Distance:", distance);
+    console.log('Distance:', distance);
 
-  if (distance <= 30) {
-    setDriverArrived(true);
+    if (distance <= 30) {
+      setDriverArrived(true);
 
-    Alert.alert("Driver Arrived", "Your driver has arrived.");
-  }
-}, [driverLocation, driverArrived]);
+      Alert.alert('Driver Arrived', 'Your driver has arrived.');
+    }
+  }, [driverLocation, driverArrived]);
 
   //ride started
   useEffect(() => {
-  const handleRideStarted = () => {
-    Alert.alert("Ride Started", "Enjoy your ride!");
-  };
+    const handleRideStarted = () => {
+      Alert.alert('Ride Started', 'Enjoy your ride!');
+    };
 
-  socket.on("rideStarted", handleRideStarted);
+    socket.on('rideStarted', handleRideStarted);
 
-  return () => {
-    socket.off("rideStarted", handleRideStarted);
-  };
-}, []);
+    return () => {
+      socket.off('rideStarted', handleRideStarted);
+    };
+  }, []);
 
   //ride completion
   useEffect(() => {
@@ -275,25 +256,23 @@ useEffect(() => {
 
       navigation.replace('RatingScreen', {
         rideId: data.rideId,
-        driverId: data.driverId
+        driverId: data.driverId,
       });
     });
 
     return () => socket.off('rideCompleted');
   }, []);
 
-
   useEffect(() => {
- socket.onAny((event, data) => {
-  console.log("Socket:", socket.id);
-  console.log("EVENT RECEIVED:", event, data);
-});
+    socket.onAny((event, data) => {
+      console.log('Socket:', socket.id);
+      console.log('EVENT RECEIVED:', event, data);
+    });
 
-  return () => {
-    socket.offAny();
-  };
-}, []);
-
+    return () => {
+      socket.offAny();
+    };
+  }, []);
 
   const { theme } = useContext(ThemeContext);
 
@@ -307,19 +286,19 @@ useEffect(() => {
     longitude: Number(ride?.dropoff?.lng),
   };
 
- useEffect(() => {
-  console.log("RIDE DATA", ride);
-  console.log("DRIVER ID", ride?.driverId);
-  console.log("PICKUP", pickupLocation);
-  console.log("DROP", dropLocation);
-}, []);
+  useEffect(() => {
+    console.log('RIDE DATA', ride);
+    console.log('DRIVER ID', ride?.driverId);
+    console.log('PICKUP', pickupLocation);
+    console.log('DROP', dropLocation);
+  }, []);
 
-useEffect(() => {
-  if (driver) {
-    // console.log("Driver Name =", driver.driverProfile?.fullname);
-    // console.log("Avatar =", driver.driverProfile?.avatar);
-  }
-}, [driver]);
+  useEffect(() => {
+    if (driver) {
+      // console.log("Driver Name =", driver.driverProfile?.fullname);
+      // console.log("Avatar =", driver.driverProfile?.avatar);
+    }
+  }, [driver]);
 
   if (loading) {
     return (
@@ -474,107 +453,96 @@ useEffect(() => {
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity
-  style={styles.cancelBtn}
-  onPress={cancelRide}
->
-  <Text style={styles.cancelText}>
-    Cancel Ride
-  </Text>
-</TouchableOpacity>
-      </View>
-
-      <Modal
-  visible={cancelModalVisible}
-  transparent
-  animationType="fade"
->
-  <View
-    style={{
-      flex: 1,
-      backgroundColor: "rgba(0,0,0,0.5)",
-      justifyContent: "center",
-      alignItems: "center",
-      padding: 20,
-    }}
-  >
-    <View
-      style={{
-        width: "100%",
-        backgroundColor: "#fff",
-        borderRadius: 15,
-        padding: 20,
-      }}
-    >
-      <Text
-        style={{
-          fontSize: 18,
-          fontWeight: "bold",
-          marginBottom: 15,
-        }}
-      >
-        Cancel Ride
-      </Text>
-
-      <TextInput
-        placeholder="Why are you cancelling?"
-        value={reason}
-        onChangeText={setReason}
-        multiline
-        style={{
-          borderWidth: 1,
-          borderColor: "#ccc",
-          borderRadius: 10,
-          padding: 10,
-          minHeight: 90,
-          textAlignVertical: "top",
-        }}
-      />
-
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          marginTop: 20,
-        }}
-      >
-        <TouchableOpacity
-          onPress={() => {
-            setCancelModalVisible(false);
-            setReason("");
-          }}
-          style={{
-            flex: 1,
-            backgroundColor: "#999",
-            padding: 12,
-            borderRadius: 10,
-            alignItems: "center",
-            marginRight: 10,
-          }}
-        >
-          <Text style={{ color: "#fff", fontWeight: "bold" }}>
-            Back
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={submitCancellation}
-          style={{
-            flex: 1,
-            backgroundColor: "#E53935",
-            padding: 12,
-            borderRadius: 10,
-            alignItems: "center",
-          }}
-        >
-          <Text style={{ color: "#fff", fontWeight: "bold" }}>
-            Cancel Ride
-          </Text>
+        <TouchableOpacity style={styles.cancelBtn} onPress={cancelRide}>
+          <Text style={styles.cancelText}>Cancel Ride</Text>
         </TouchableOpacity>
       </View>
-    </View>
-  </View>
-</Modal>
+
+      <Modal visible={cancelModalVisible} transparent animationType="fade">
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: 'rgba(0,0,0,0.5)',
+            justifyContent: 'center',
+            alignItems: 'center',
+            padding: 20,
+          }}
+        >
+          <View
+            style={{
+              width: '100%',
+              backgroundColor: '#fff',
+              borderRadius: 15,
+              padding: 20,
+            }}
+          >
+            <Text
+              style={{
+                fontSize: 18,
+                fontWeight: 'bold',
+                marginBottom: 15,
+              }}
+            >
+              Cancel Ride
+            </Text>
+
+            <TextInput
+              placeholder="Why are you cancelling?"
+              value={reason}
+              onChangeText={setReason}
+              multiline
+              style={{
+                borderWidth: 1,
+                borderColor: '#ccc',
+                borderRadius: 10,
+                padding: 10,
+                minHeight: 90,
+                textAlignVertical: 'top',
+              }}
+            />
+
+            <View
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                marginTop: 20,
+              }}
+            >
+              <TouchableOpacity
+                onPress={() => {
+                  setCancelModalVisible(false);
+                  setReason('');
+                }}
+                style={{
+                  flex: 1,
+                  backgroundColor: '#999',
+                  padding: 12,
+                  borderRadius: 10,
+                  alignItems: 'center',
+                  marginRight: 10,
+                }}
+              >
+                <Text style={{ color: '#fff', fontWeight: 'bold' }}>Back</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={submitCancellation}
+                style={{
+                  flex: 1,
+                  backgroundColor: '#E53935',
+                  padding: 12,
+                  borderRadius: 10,
+                  alignItems: 'center',
+                }}
+              >
+                <Text style={{ color: '#fff', fontWeight: 'bold' }}>
+                  Cancel Ride
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 };
@@ -687,16 +655,16 @@ const styles = StyleSheet.create({
     color: '#666',
   },
   cancelBtn: {
-  marginTop: 15,
-  backgroundColor: "#E53935",
-  paddingVertical: 14,
-  borderRadius: 12,
-  alignItems: "center",
-},
+    marginTop: 15,
+    backgroundColor: '#E53935',
+    paddingVertical: 14,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
 
-cancelText: {
-  color: "#fff",
-  fontSize: 16,
-  fontWeight: "bold",
-},
+  cancelText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
 });

@@ -4,12 +4,10 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { ThemeContext } from '../Theme/ThemeContext';
 
 const Activity = ({ navigation }) => {
-
   const { theme } = useContext(ThemeContext);
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
-
       {/* Header */}
       <TouchableOpacity
         style={styles.header}
@@ -30,35 +28,24 @@ const Activity = ({ navigation }) => {
       {/* Current Rides */}
       <TouchableOpacity
         style={[styles.item, { borderColor: theme.primary }]}
-        onPress={() => navigation.navigate("UpcomingRides")}
+        onPress={() => navigation.navigate('UpcomingRides')}
       >
         <Text style={[styles.itemText, { color: theme.text }]}>
           Current Rides
         </Text>
 
-        <Icon
-          name="car-outline"
-          size={24}
-          color={theme.primary}
-        />
+        <Icon name="car-outline" size={24} color={theme.primary} />
       </TouchableOpacity>
 
       {/* Past Rides */}
       <TouchableOpacity
         style={[styles.item, { borderColor: theme.primary }]}
-        onPress={() => navigation.navigate("PastRides")}
+        onPress={() => navigation.navigate('PastRides')}
       >
-        <Text style={[styles.itemText, { color: theme.text }]}>
-          Past Rides
-        </Text>
+        <Text style={[styles.itemText, { color: theme.text }]}>Past Rides</Text>
 
-        <Icon
-          name="time-outline"
-          size={24}
-          color={theme.primary}
-        />
+        <Icon name="time-outline" size={24} color={theme.primary} />
       </TouchableOpacity>
-
     </View>
   );
 };

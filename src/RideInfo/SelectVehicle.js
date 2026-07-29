@@ -1,14 +1,8 @@
-import React, { useState, useContext } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Alert,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import Icon from "react-native-vector-icons/Ionicons";
-import { ThemeContext } from "../Theme/ThemeContext";
+import React, { useState, useContext } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Icon from 'react-native-vector-icons/Ionicons';
+import { ThemeContext } from '../Theme/ThemeContext';
 
 const SelectVehicle = ({ navigation, route }) => {
   const { theme } = useContext(ThemeContext);
@@ -31,32 +25,30 @@ const SelectVehicle = ({ navigation, route }) => {
   const vehicles = [
     {
       id: 1,
-      name: "Sedan Small Car",
-      type: "SEDAN",
+      name: 'Sedan Small Car',
+      type: 'SEDAN',
     },
     {
       id: 2,
-      name: "SUV",
-      type: "SUV",
+      name: 'SUV',
+      type: 'SUV',
     },
     {
       id: 3,
-      name: "Mini",
-      type: "MINI",
+      name: 'Mini',
+      type: 'MINI',
     },
   ];
 
   const handleConfirm = () => {
     if (!selectedVehicle) {
-      Alert.alert("Error", "Please select a vehicle");
+      Alert.alert('Error', 'Please select a vehicle');
       return;
     }
 
-    const vehicle = vehicles.find(
-      (v) => v.id === selectedVehicle
-    );
+    const vehicle = vehicles.find(v => v.id === selectedVehicle);
 
-    navigation.navigate("MatchingDriver", {
+    navigation.navigate('MatchingDriver', {
       rideId,
 
       pickup,
@@ -79,33 +71,21 @@ const SelectVehicle = ({ navigation, route }) => {
 
   return (
     <SafeAreaView
-      style={[
-        styles.container,
-        { backgroundColor: theme.background },
-      ]}
+      style={[styles.container, { backgroundColor: theme.background }]}
     >
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Icon
-            name="arrow-back"
-            size={28}
-            color={theme.primary}
-          />
+          <Icon name="arrow-back" size={28} color={theme.primary} />
         </TouchableOpacity>
 
-        <Text
-          style={[
-            styles.headerTitle,
-            { color: theme.text },
-          ]}
-        >
+        <Text style={[styles.headerTitle, { color: theme.text }]}>
           Choose Vehicle
         </Text>
 
         <View style={{ width: 28 }} />
       </View>
 
-      {vehicles.map((item) => (
+      {vehicles.map(item => (
         <TouchableOpacity
           key={item.id}
           style={[
@@ -125,9 +105,7 @@ const SelectVehicle = ({ navigation, route }) => {
               styles.vehicleText,
               {
                 color:
-                  selectedVehicle === item.id
-                    ? theme.buttonText
-                    : theme.text,
+                  selectedVehicle === item.id ? theme.buttonText : theme.text,
               },
             ]}
           >
@@ -157,18 +135,10 @@ const SelectVehicle = ({ navigation, route }) => {
       ))}
 
       <TouchableOpacity
-        style={[
-          styles.confirmBtn,
-          { backgroundColor: theme.primary },
-        ]}
+        style={[styles.confirmBtn, { backgroundColor: theme.primary }]}
         onPress={handleConfirm}
       >
-        <Text
-          style={[
-            styles.confirmText,
-            { color: theme.buttonText },
-          ]}
-        >
+        <Text style={[styles.confirmText, { color: theme.buttonText }]}>
           Confirm
         </Text>
       </TouchableOpacity>
@@ -183,22 +153,22 @@ const styles = StyleSheet.create({
   },
 
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     marginTop: 20,
     marginBottom: 40,
   },
 
   headerTitle: {
     fontSize: 20,
-    fontWeight: "600",
+    fontWeight: '600',
   },
 
   card: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     borderWidth: 2,
     borderRadius: 14,
     paddingHorizontal: 20,
@@ -208,7 +178,7 @@ const styles = StyleSheet.create({
 
   vehicleText: {
     fontSize: 16,
-    fontWeight: "600",
+    fontWeight: '600',
   },
 
   priceIcon: {
@@ -216,21 +186,21 @@ const styles = StyleSheet.create({
     height: 32,
     borderRadius: 16,
     borderWidth: 2,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 
   priceText: {
     fontSize: 16,
-    fontWeight: "700",
+    fontWeight: '700',
   },
 
   confirmBtn: {
     height: 55,
     borderRadius: 14,
-    justifyContent: "center",
-    alignItems: "center",
-    position: "absolute",
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'absolute',
     left: 20,
     right: 20,
     bottom: 30,
@@ -238,7 +208,7 @@ const styles = StyleSheet.create({
 
   confirmText: {
     fontSize: 18,
-    fontWeight: "600",
+    fontWeight: '600',
   },
 });
 

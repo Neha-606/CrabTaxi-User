@@ -1,19 +1,23 @@
 import React, { useContext } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  ScrollView,
+} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { ThemeContext } from '../Theme/ThemeContext';
 
 const UpcomingRides = ({ navigation }) => {
-
   const { theme } = useContext(ThemeContext);
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
-
       {/* Header */}
       <TouchableOpacity
         style={styles.header}
-        onPress={() => navigation.navigate("Activity")}
+        onPress={() => navigation.navigate('Activity')}
       >
         <Icon
           name="close"
@@ -28,8 +32,7 @@ const UpcomingRides = ({ navigation }) => {
       </TouchableOpacity>
 
       <ScrollView>
-
-        {[1, 2].map((ride) => (
+        {[1, 2].map(ride => (
           <TouchableOpacity
             key={ride}
             style={[styles.item, { borderColor: theme.primary }]}
@@ -38,16 +41,10 @@ const UpcomingRides = ({ navigation }) => {
               Ride {ride}
             </Text>
 
-            <Icon
-              name="car-outline"
-              size={24}
-              color={theme.primary}
-            />
+            <Icon name="car-outline" size={24} color={theme.primary} />
           </TouchableOpacity>
         ))}
-
       </ScrollView>
-
     </View>
   );
 };

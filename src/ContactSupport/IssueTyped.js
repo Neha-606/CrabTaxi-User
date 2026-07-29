@@ -1,25 +1,30 @@
 import React, { useContext, useState } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, Alert } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TextInput,
+  TouchableOpacity,
+  Alert,
+} from 'react-native';
 import { ThemeContext } from '../Theme/ThemeContext';
 
 export default function IssueTyped() {
-
   const { theme } = useContext(ThemeContext);
   const [issue, setIssue] = useState('');
 
   const handleSubmit = () => {
     if (!issue.trim()) {
-      Alert.alert("Error", "Please type your issue first");
+      Alert.alert('Error', 'Please type your issue first');
       return;
     }
 
-    Alert.alert("Success", "Your complaint has been submitted");
+    Alert.alert('Success', 'Your complaint has been submitted');
     setIssue('');
   };
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
-
       <Text style={[styles.title, { color: theme.primary }]}>
         Submit Complaint
       </Text>
@@ -29,8 +34,7 @@ export default function IssueTyped() {
           styles.card,
           {
             borderColor: theme.primary,
-            
-          }
+          },
         ]}
       >
         <Text style={[styles.label, { color: theme.text }]}>
@@ -38,7 +42,6 @@ export default function IssueTyped() {
         </Text>
 
         <TextInput
-          
           placeholder="What's Bothering You?..."
           placeholderTextColor={theme.text}
           multiline
@@ -55,7 +58,6 @@ export default function IssueTyped() {
           Submit
         </Text>
       </TouchableOpacity>
-
     </View>
   );
 }
@@ -63,7 +65,7 @@ export default function IssueTyped() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 20
+    padding: 20,
   },
 
   title: {
@@ -71,19 +73,19 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     marginBottom: 40,
     marginTop: 20,
-    textAlign: 'center'
+    textAlign: 'center',
   },
 
   card: {
     borderWidth: 3,
     borderRadius: 12,
     padding: 15,
-    marginBottom: 20
+    marginBottom: 20,
   },
 
   label: {
     fontSize: 17,
-    marginBottom: 10
+    marginBottom: 10,
   },
 
   input: {
@@ -91,17 +93,17 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     padding: 12,
     minHeight: 100,
-    textAlignVertical: 'top'
+    textAlignVertical: 'top',
   },
 
   button: {
     padding: 15,
     borderRadius: 10,
-    alignItems: 'center'
+    alignItems: 'center',
   },
 
   buttonText: {
     fontSize: 18,
-    fontWeight: '600'
-  }
+    fontWeight: '600',
+  },
 });

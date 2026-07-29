@@ -23,7 +23,7 @@ export default function ChatSupport() {
 
   const flatListRef = useRef();
 
-  // ✅ Create chat room on load
+  //  Create chat room on load
   useEffect(() => {
     initChat();
   }, []);
@@ -40,11 +40,11 @@ export default function ChatSupport() {
       res?.data?.data?._id;
 
     if (!id) {
-      console.log("❌ Room ID not found");
+      console.log(" Room ID not found");
       return;
     }
 
-    console.log("✅ ROOM ID SET:", id);
+    console.log(" ROOM ID SET:", id);
     setRoomId(id);
 
   } catch (error) {
@@ -52,7 +52,7 @@ export default function ChatSupport() {
   }
 };
 
-  // ✅ Send message
+  //  Send message
   const sendMessage = async () => {
     if (!message.trim()) return;
 
@@ -67,7 +67,7 @@ export default function ChatSupport() {
       from: 'user'
     };
 
-    // ✅ Optimistic UI update
+    //  Optimistic UI update
     setMessages((prev) => [...prev, userMessage]);
     setMessage('');
 
@@ -79,7 +79,7 @@ export default function ChatSupport() {
 
       console.log("MESSAGE RESPONSE:", res);
 
-      // ✅ Fix: correct reply handling
+      //  Fix: correct reply handling
       const reply = res?.data?.reply || res?.reply;
 
       if (reply) {
@@ -98,7 +98,7 @@ export default function ChatSupport() {
     }
   };
 
-  // ✅ Render messages
+  //  Render messages
   const renderItem = ({ item }) => (
     <View
       style={[

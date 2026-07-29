@@ -4,7 +4,6 @@ import { ThemeContext } from '../Theme/ThemeContext';
 import { getLastPaymentMethod } from '../utils/PaymentStore';
 
 export default function PaymentFailed({ navigation }) {
-
   const { theme } = useContext(ThemeContext);
 
   const retryPayment = () => {
@@ -19,19 +18,17 @@ export default function PaymentFailed({ navigation }) {
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
-
       <Text style={[styles.title, { color: theme.primary }]}>
         Payment Failed!
       </Text>
 
       <TouchableOpacity
-      
         style={[
           styles.option,
           {
             borderColor: theme.primary,
-            backgroundColor: theme.card
-          }
+            backgroundColor: theme.card,
+          },
         ]}
         onPress={retryPayment}
       >
@@ -45,8 +42,8 @@ export default function PaymentFailed({ navigation }) {
           styles.option,
           {
             borderColor: theme.primary,
-            backgroundColor: theme.card
-          }
+            backgroundColor: theme.card,
+          },
         ]}
         onPress={() => navigation.navigate('BankAccount')}
       >
@@ -54,7 +51,6 @@ export default function PaymentFailed({ navigation }) {
           Change Payment Method
         </Text>
       </TouchableOpacity>
-
     </View>
   );
 }
@@ -62,7 +58,7 @@ export default function PaymentFailed({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 20
+    padding: 20,
   },
 
   title: {
@@ -70,7 +66,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     marginBottom: 14,
     marginTop: 22,
-    textAlign: 'center'
+    textAlign: 'center',
   },
 
   option: {
@@ -78,11 +74,11 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 18,
     marginBottom: 10,
-    marginTop: 25
+    marginTop: 25,
   },
 
   optionText: {
     fontSize: 18,
-    fontWeight: '500'
-  }
+    fontWeight: '500',
+  },
 });

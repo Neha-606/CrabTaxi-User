@@ -1,14 +1,14 @@
-import React, { useState, useContext } from "react";
+import React, { useState, useContext } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   TextInput,
   TouchableOpacity,
-} from "react-native";
-import Icon from "react-native-vector-icons/Ionicons";
-import DateTimePicker from "@react-native-community/datetimepicker";
-import { ThemeContext } from "../Theme/ThemeContext";
+} from 'react-native';
+import Icon from 'react-native-vector-icons/Ionicons';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import { ThemeContext } from '../Theme/ThemeContext';
 
 const RideDetails = ({ navigation, route }) => {
   const {
@@ -30,29 +30,29 @@ const RideDetails = ({ navigation, route }) => {
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showTimePicker, setShowTimePicker] = useState(false);
 
-  const [dateError, setDateError] = useState("");
-  const [timeError, setTimeError] = useState("");
+  const [dateError, setDateError] = useState('');
+  const [timeError, setTimeError] = useState('');
 
   const handleNext = () => {
     let valid = true;
 
     if (!date) {
-      setDateError("Date is required");
+      setDateError('Date is required');
       valid = false;
     } else {
-      setDateError("");
+      setDateError('');
     }
 
     if (!time) {
-      setTimeError("Time is required");
+      setTimeError('Time is required');
       valid = false;
     } else {
-      setTimeError("");
+      setTimeError('');
     }
 
     if (!valid) return;
 
-    navigation.navigate("SelectVehicle", {
+    navigation.navigate('SelectVehicle', {
       pickup,
       destination,
       distance,
@@ -71,38 +71,26 @@ const RideDetails = ({ navigation, route }) => {
   };
 
   const onDateChange = (event, selectedDate) => {
-    if (event.type === "set") {
+    if (event.type === 'set') {
       setDate(selectedDate);
-      setDateError("");
+      setDateError('');
     }
 
     setShowDatePicker(false);
   };
 
   const onTimeChange = (event, selectedTime) => {
-    if (event.type === "set") {
+    if (event.type === 'set') {
       setTime(selectedTime);
-      setTimeError("");
+      setTimeError('');
     }
 
     setShowTimePicker(false);
   };
 
   return (
-    <View
-      style={[
-        styles.container,
-        { backgroundColor: theme.background },
-      ]}
-    >
-      <Text
-        style={[
-          styles.title,
-          { color: theme.text },
-        ]}
-      >
-        Plan your ride
-      </Text>
+    <View style={[styles.container, { backgroundColor: theme.background }]}>
+      <Text style={[styles.title, { color: theme.text }]}>Plan your ride</Text>
 
       <View
         style={[
@@ -113,19 +101,12 @@ const RideDetails = ({ navigation, route }) => {
           },
         ]}
       >
-        <Icon
-          name="search"
-          size={22}
-          color={theme.primary}
-        />
+        <Icon name="search" size={22} color={theme.primary} />
 
         <TextInput
           value={pickup}
           editable={false}
-          style={[
-            styles.input,
-            { color: theme.text },
-          ]}
+          style={[styles.input, { color: theme.text }]}
         />
       </View>
 
@@ -138,19 +119,12 @@ const RideDetails = ({ navigation, route }) => {
           },
         ]}
       >
-        <Icon
-          name="search"
-          size={22}
-          color={theme.primary}
-        />
+        <Icon name="search" size={22} color={theme.primary} />
 
         <TextInput
           value={destination}
           editable={false}
-          style={[
-            styles.input,
-            { color: theme.text },
-          ]}
+          style={[styles.input, { color: theme.text }]}
         />
       </View>
 
@@ -165,33 +139,21 @@ const RideDetails = ({ navigation, route }) => {
         ]}
         onPress={() => setShowDatePicker(true)}
       >
-        <Icon
-          name="calendar-outline"
-          size={22}
-          color={theme.primary}
-        />
+        <Icon name="calendar-outline" size={22} color={theme.primary} />
 
         <Text
           style={[
             styles.placeholderText,
             {
-              color: date
-                ? theme.text
-                : theme.placeholder,
+              color: date ? theme.text : theme.placeholder,
             },
           ]}
         >
-          {date
-            ? date.toDateString()
-            : "Choose Date"}
+          {date ? date.toDateString() : 'Choose Date'}
         </Text>
       </TouchableOpacity>
 
-      {dateError ? (
-        <Text style={styles.errorText}>
-          {dateError}
-        </Text>
-      ) : null}
+      {dateError ? <Text style={styles.errorText}>{dateError}</Text> : null}
 
       <TouchableOpacity
         style={[
@@ -204,52 +166,32 @@ const RideDetails = ({ navigation, route }) => {
         ]}
         onPress={() => setShowTimePicker(true)}
       >
-        <Icon
-          name="time-outline"
-          size={22}
-          color={theme.primary}
-        />
+        <Icon name="time-outline" size={22} color={theme.primary} />
 
         <Text
           style={[
             styles.placeholderText,
             {
-              color: time
-                ? theme.text
-                : theme.placeholder,
+              color: time ? theme.text : theme.placeholder,
             },
           ]}
         >
           {time
             ? time.toLocaleTimeString([], {
-                hour: "2-digit",
-                minute: "2-digit",
+                hour: '2-digit',
+                minute: '2-digit',
               })
-            : "Choose Time"}
+            : 'Choose Time'}
         </Text>
       </TouchableOpacity>
 
-      {timeError ? (
-        <Text style={styles.errorText}>
-          {timeError}
-        </Text>
-      ) : null}
+      {timeError ? <Text style={styles.errorText}>{timeError}</Text> : null}
 
       <TouchableOpacity
-        style={[
-          styles.nextBtn,
-          { backgroundColor: theme.primary },
-        ]}
+        style={[styles.nextBtn, { backgroundColor: theme.primary }]}
         onPress={handleNext}
       >
-        <Text
-          style={[
-            styles.nextText,
-            { color: theme.text },
-          ]}
-        >
-          Go Next
-        </Text>
+        <Text style={[styles.nextText, { color: theme.text }]}>Go Next</Text>
       </TouchableOpacity>
 
       {showDatePicker && (
@@ -282,14 +224,14 @@ const styles = StyleSheet.create({
 
   title: {
     fontSize: 22,
-    fontWeight: "600",
-    textAlign: "center",
+    fontWeight: '600',
+    textAlign: 'center',
     marginBottom: 30,
   },
 
   inputBox: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     borderWidth: 2,
     borderRadius: 12,
     paddingHorizontal: 16,
@@ -311,22 +253,22 @@ const styles = StyleSheet.create({
   nextBtn: {
     height: 55,
     borderRadius: 12,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
     marginTop: 35,
   },
 
   nextText: {
     fontSize: 18,
-    fontWeight: "600",
+    fontWeight: '600',
   },
 
   errorInput: {
-    borderColor: "red",
+    borderColor: 'red',
   },
 
   errorText: {
-    color: "red",
+    color: 'red',
     fontSize: 14,
     marginTop: -10,
     marginBottom: 15,

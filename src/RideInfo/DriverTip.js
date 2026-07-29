@@ -1,13 +1,13 @@
-import React, { useState, useContext } from "react";
+import React, { useState, useContext } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
   TextInput,
-} from "react-native";
-import { ThemeContext } from "../Theme/ThemeContext";
-import Icon from "react-native-vector-icons/Ionicons";
+} from 'react-native';
+import { ThemeContext } from '../Theme/ThemeContext';
+import Icon from 'react-native-vector-icons/Ionicons';
 
 const BASE_PRICE = 40;
 const COUPON_DISCOUNT = 5;
@@ -16,7 +16,7 @@ const SurpriseDriver = ({ navigation }) => {
   const { theme } = useContext(ThemeContext);
 
   const [selectedTip, setSelectedTip] = useState(0);
-  const [coupon, setCoupon] = useState("");
+  const [coupon, setCoupon] = useState('');
   const [couponApplied, setCouponApplied] = useState(false);
 
   const calculateTotal = () => {
@@ -38,32 +38,28 @@ const SurpriseDriver = ({ navigation }) => {
   };
 
   const totalPrice = () => {
-
-    setCoupon('')
-    setSelectedTip('')
-    navigation.navigate('PaymentMethod')
-  }
+    setCoupon('');
+    setSelectedTip('');
+    navigation.navigate('PaymentMethod');
+  };
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
-      
       <View style={styles.header}>
-              <TouchableOpacity onPress={() => navigation.goBack()}>
-                <Icon name="arrow-back" size={28} color={theme.primary} />
-              </TouchableOpacity>
-      
-              <Text style={[styles.headerTitle, { color: theme.primary }]}>
-                Surprise Driver
-              </Text>
-      
-              <View style={{ width: 28 }} />
-            </View>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Icon name="arrow-back" size={28} color={theme.primary} />
+        </TouchableOpacity>
 
-      <Text style={[styles.section, { color: theme.text }]}>
-        Add Tip
-      </Text>
+        <Text style={[styles.headerTitle, { color: theme.primary }]}>
+          Surprise Driver
+        </Text>
 
-      {[15, 25, 50, 0].map((tip) => (
+        <View style={{ width: 28 }} />
+      </View>
+
+      <Text style={[styles.section, { color: theme.text }]}>Add Tip</Text>
+
+      {[15, 25, 50, 0].map(tip => (
         <TouchableOpacity
           key={tip}
           style={[
@@ -81,14 +77,12 @@ const SurpriseDriver = ({ navigation }) => {
               { color: selectedTip === tip ? theme.background : theme.text },
             ]}
           >
-            {tip === 0 ? "No Tip" : `${tip}%`}
+            {tip === 0 ? 'No Tip' : `${tip}%`}
           </Text>
         </TouchableOpacity>
       ))}
 
-      <Text style={[styles.section, { color: theme.text }]}>
-        Have Coupon?
-      </Text>
+      <Text style={[styles.section, { color: theme.text }]}>Have Coupon?</Text>
 
       <View style={styles.couponRow}>
         <TextInput
@@ -109,20 +103,15 @@ const SurpriseDriver = ({ navigation }) => {
           style={[styles.applyBtn, { backgroundColor: theme.primary }]}
           onPress={applyCoupon}
         >
-          <Text style={{ color: theme.background, fontWeight: "600" }}>
+          <Text style={{ color: theme.background, fontWeight: '600' }}>
             Apply
           </Text>
         </TouchableOpacity>
       </View>
 
       {couponApplied && (
-        <View
-          style={[
-            styles.successBox,
-            { backgroundColor: theme.primary },
-          ]}
-        >
-          <Text style={{ color: theme.text, textAlign: "center" }}>
+        <View style={[styles.successBox, { backgroundColor: theme.primary }]}>
+          <Text style={{ color: theme.text, textAlign: 'center' }}>
             Coupon Applied Successfully
           </Text>
         </View>
@@ -132,7 +121,7 @@ const SurpriseDriver = ({ navigation }) => {
         style={[styles.totalBox, { backgroundColor: theme.primary }]}
         onPress={totalPrice}
       >
-        <Text style={{ color: theme.text, fontWeight: "600" }}>
+        <Text style={{ color: theme.text, fontWeight: '600' }}>
           TOTAL PRICE
         </Text>
 
@@ -140,13 +129,12 @@ const SurpriseDriver = ({ navigation }) => {
           style={{
             color: theme.background,
             fontSize: 20,
-            fontWeight: "700",
+            fontWeight: '700',
           }}
         >
           ${calculateTotal()}
         </Text>
       </TouchableOpacity>
-
     </View>
   );
 };
@@ -159,22 +147,22 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     marginTop: 20,
     marginBottom: 40,
   },
 
   headerTitle: {
     fontSize: 25,
-    fontWeight: "600",
-    color: "#000",
+    fontWeight: '600',
+    color: '#000',
   },
 
   section: {
     fontSize: 20,
-    fontWeight: "500",
+    fontWeight: '500',
     marginVertical: 20,
   },
 
@@ -190,8 +178,8 @@ const styles = StyleSheet.create({
   },
 
   couponRow: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
   },
 
   input: {
@@ -217,7 +205,7 @@ const styles = StyleSheet.create({
     marginTop: 50,
     padding: 16,
     borderRadius: 8,
-    flexDirection: "row",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
 });

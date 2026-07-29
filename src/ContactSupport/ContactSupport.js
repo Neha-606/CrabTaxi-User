@@ -4,12 +4,10 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { ThemeContext } from '../Theme/ThemeContext';
 
 export default function ContactSupport({ navigation }) {
-
   const { theme } = useContext(ThemeContext);
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
-
       <Text style={[styles.title, { color: theme.primary }]}>
         Contact Support
       </Text>
@@ -19,12 +17,16 @@ export default function ContactSupport({ navigation }) {
           styles.option,
           {
             backgroundColor: theme.card,
-            borderColor: theme.primary
-          }
+            borderColor: theme.primary,
+          },
         ]}
         onPress={() => navigation.navigate('ChatSupport')}
       >
-        <Ionicons name="chatbubble-ellipses-outline" size={24} color={theme.text} />
+        <Ionicons
+          name="chatbubble-ellipses-outline"
+          size={24}
+          color={theme.text}
+        />
         <Text style={[styles.optionText, { color: theme.text }]}>
           Chat Support With Us
         </Text>
@@ -35,8 +37,8 @@ export default function ContactSupport({ navigation }) {
           styles.option,
           {
             backgroundColor: theme.card,
-            borderColor: theme.primary
-          }
+            borderColor: theme.primary,
+          },
         ]}
         onPress={() => navigation.navigate('CallSupportScreen')}
       >
@@ -51,8 +53,8 @@ export default function ContactSupport({ navigation }) {
           styles.option,
           {
             backgroundColor: theme.card,
-            borderColor: theme.primary
-          }
+            borderColor: theme.primary,
+          },
         ]}
         onPress={() => navigation.navigate('EmailSupport')}
       >
@@ -67,8 +69,8 @@ export default function ContactSupport({ navigation }) {
           styles.option,
           {
             backgroundColor: theme.card,
-            borderColor: theme.primary
-          }
+            borderColor: theme.primary,
+          },
         ]}
         onPress={() => navigation.navigate('IssueTyped')}
       >
@@ -83,17 +85,14 @@ export default function ContactSupport({ navigation }) {
           styles.option,
           {
             backgroundColor: theme.card,
-            borderColor: theme.primary
-          }
+            borderColor: theme.primary,
+          },
         ]}
         onPress={() => navigation.navigate('Settings')}
       >
         <Ionicons name="settings-outline" size={24} color={theme.text} />
-        <Text style={[styles.optionText, { color: theme.text }]}>
-          Settings
-        </Text>
+        <Text style={[styles.optionText, { color: theme.text }]}>Settings</Text>
       </TouchableOpacity>
-
     </View>
   );
 }
@@ -101,13 +100,13 @@ export default function ContactSupport({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 25
+    padding: 25,
   },
 
   title: {
     fontSize: 33,
     fontWeight: 'bold',
-    marginBottom: 25
+    marginBottom: 25,
   },
 
   option: {
@@ -117,11 +116,11 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 2,
     marginBottom: 12,
-    marginTop: 15
+    marginTop: 15,
   },
 
   optionText: {
     fontSize: 17,
-    marginLeft: 15
-  }
+    marginLeft: 15,
+  },
 });

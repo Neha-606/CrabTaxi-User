@@ -4,24 +4,17 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { ThemeContext } from '../Theme/ThemeContext';
 
 export default function RideCancelConfirmed({ navigation }) {
-
   const { theme } = useContext(ThemeContext);
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
-
       <View style={[styles.iconWrapper, { backgroundColor: theme.primary }]}>
         <Ionicons name="checkmark" size={90} color="#fff" />
       </View>
 
-      <Text style={[styles.title, { color: theme.text }]}>
-        Map View
-      </Text>
+      <Text style={[styles.title, { color: theme.text }]}>Map View</Text>
 
-      <Text style={[styles.subtitle, { color: theme.text }]}>
-        Updated
-      </Text>
-
+      <Text style={[styles.subtitle, { color: theme.text }]}>Updated</Text>
     </View>
   );
 }
@@ -30,7 +23,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'center',
-    alignItems: 'center'
+    alignItems: 'center',
   },
 
   iconWrapper: {
@@ -39,16 +32,16 @@ const styles = StyleSheet.create({
     borderRadius: 60,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 25
+    marginBottom: 25,
   },
 
   title: {
     fontSize: 26,
-    fontWeight: 'bold'
+    fontWeight: 'bold',
   },
 
   subtitle: {
     fontSize: 26,
-    fontWeight: 'bold'
-  }
+    fontWeight: 'bold',
+  },
 });
