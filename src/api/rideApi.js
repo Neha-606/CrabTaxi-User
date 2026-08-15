@@ -140,3 +140,34 @@ export const getDriverDetails = async driverId => {
 
   return response.data;
 };
+
+// Past ride history
+export const getUserRideHistory = async ({
+  page = 1,
+  limit = 10,
+  status,
+} = {}) => {
+  try {
+    const params = {
+      page,
+      limit,
+    };
+
+    if (status) {
+      params.status = status;
+    }
+
+    const response = await API.get('/api/v1/rider/history', {
+      params,
+    });
+
+    return response.data;
+  } catch (error) {
+    console.log(
+      'GET USER RIDE HISTORY ERROR:',
+      error?.response?.data || error.message
+    );
+
+    throw error;
+  }
+};

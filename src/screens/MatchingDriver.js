@@ -1,5 +1,6 @@
 import React, { useEffect, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
+import { ThemeContext } from "../Theme/ThemeContext";
 import {
   View,
   Text,
@@ -17,6 +18,7 @@ const MatchingDriver = ({ route, navigation }) => {
   const { rideId } = route.params;
 
   const { user } = useContext(AuthContext);
+const { theme, isDark } = useContext(ThemeContext);
 
   const [showCancelModal, setShowCancelModal] = React.useState(false);
 
@@ -124,14 +126,38 @@ const submitCancellation = () => {
 };
 
   return (
-    <View style={styles.container}>
+    <View
+  style={[
+    styles.container,
+    {
+      backgroundColor: theme.background,
+    },
+  ]}
+>
       <ActivityIndicator size="large" />
 
-      <Text style={styles.title}>Searching Driver...</Text>
+      <Text
+  style={[
+    styles.title,
+    {
+      color: theme.text,
+    },
+  ]}
+>
+  Searching Driver...
+</Text>
 
-      <Text style={styles.subtitle}>
-        Please wait while we find nearby drivers
-      </Text>
+      <Text
+  style={[
+    styles.subtitle,
+    {
+      color: theme.text,
+      opacity: 0.7,
+    },
+  ]}
+>
+  Please wait while we find nearby drivers
+</Text>
 
       <TouchableOpacity
         style={styles.cancelButton}
@@ -144,12 +170,33 @@ const submitCancellation = () => {
   transparent
   animationType="slide"
 >
-  <View style={styles.modalOverlay}>
-    <View style={styles.modalContainer}>
+ <View
+  style={[
+    styles.modalOverlay,
+    {
+      backgroundColor: "rgba(0,0,0,0.5)",
+    },
+  ]}
+>
+   <View
+  style={[
+    styles.modalContainer,
+    {
+      backgroundColor: theme.background,
+    },
+  ]}
+>
 
-      <Text style={styles.modalTitle}>
-        Why are you cancelling?
-      </Text>
+      <Text
+  style={[
+    styles.modalTitle,
+    {
+      color: theme.text,
+    },
+  ]}
+>
+  Why are you cancelling?
+</Text>
 
       {CANCEL_REASONS.map(reason => (
         <TouchableOpacity
@@ -157,26 +204,46 @@ const submitCancellation = () => {
           style={styles.reasonRow}
           onPress={() => setSelectedReason(reason)}
         >
-          <Text style={styles.reasonText}>
-            {selectedReason === reason ? "🔘 " : "⚪ "}
-            {reason}
-          </Text>
+          <Text
+  style={[
+    styles.reasonText,
+    {
+      color: theme.text,
+    },
+  ]}
+>
+  {selectedReason === reason ? "🔘 " : "⚪ "}
+  {reason}
+</Text>
         </TouchableOpacity>
       ))}
 
       {selectedReason === "Other" && (
         <TextInput
-          placeholder="Enter reason"
-          value={otherReason}
-          onChangeText={setOtherReason}
-          style={styles.input}
-        />
+  placeholder="Enter reason"
+  placeholderTextColor={isDark ? "#888" : "#666"}
+  value={otherReason}
+  onChangeText={setOtherReason}
+  style={[
+    styles.input,
+    {
+      backgroundColor: theme.background,
+      color: theme.text,
+      borderColor: "#999",
+    },
+  ]}
+/>
       )}
 
       <TouchableOpacity
-        style={styles.submitButton}
-        onPress={submitCancellation}
-      >
+  style={[
+    styles.submitButton,
+    {
+      backgroundColor: theme.primary,
+    },
+  ]}
+  onPress={submitCancellation}
+>
         <Text style={styles.submitText}>
           Cancel Ride
         </Text>
@@ -186,14 +253,14 @@ const submitCancellation = () => {
         onPress={() => setShowCancelModal(false)}
       >
         <Text
-          style={{
-            marginTop: 15,
-            textAlign: "center",
-            color: "gray",
-          }}
-        >
-          Close
-        </Text>
+  style={{
+    marginTop: 15,
+    textAlign: "center",
+    color: theme.text,
+  }}
+>
+  Close
+</Text>
       </TouchableOpacity>
 
     </View>

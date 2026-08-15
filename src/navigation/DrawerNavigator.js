@@ -4,9 +4,7 @@ import CustomDrawerContent from '../screens/CustomDrawer';
 import HomeStackNavigator from './HomeStackNavigator';
 import Profile from '../UserProfile/Profile';
 import InboxStackNavigator from './InboxStackNavigator';
-import Activity from '../RideHistory/Acitivity';
-import UpcomingRIdes from '../RideHistory/UpcomingRides';
-import PastRides from '../RideHistory/PastRides';
+import RideHistoryStackNavigator from './RideHistoryStackNavigator';
 import Wallet from '../Payments/wallet';
 import PaymentMethod from '../Payments/PaymentMethod';
 import BankAccount from '../Payments/BankAccount';
@@ -56,9 +54,10 @@ const DrawerNavigator = () => {
 
       <Drawer.Screen name="Profile" component={Profile} />
       <Drawer.Screen name="InboxStack" component={InboxStackNavigator} />
-      <Drawer.Screen name="Activity" component={Activity} />
-      <Drawer.Screen name="UpcomingRides" component={UpcomingRIdes} />
-      <Drawer.Screen name="PastRides" component={PastRides} />
+      <Drawer.Screen
+  name="RideHistory"
+  component={RideHistoryStackNavigator}
+/>
       <Drawer.Screen name="Wallet" component={Wallet} />
       <Drawer.Screen name="PaymentMethod" component={PaymentMethod} />
       <Drawer.Screen
