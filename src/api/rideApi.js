@@ -1,5 +1,4 @@
-import API from './API';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import API from "./API";
 
 // Calculate Fare
 export const calculateFare = async data => {
@@ -104,27 +103,34 @@ export const getRiderProfile = async () => {
   }
 };
 
-//  GET NEARBY DRIVERS
-export const getNearbyDrivers = async (lat, lng) => {
+
+// GET NEARBY DRIVERS
+export const getNearbyDrivers = async (lat, lng, vehicleCategory) => {
   try {
-    const token = await AsyncStorage.getItem('token');
+    console.log("========== NEARBY DRIVER REQUEST ==========");
+    console.log("LAT:", lat);
+    console.log("LNG:", lng);
+    console.log("VEHICLE CATEGORY:", vehicleCategory);
 
     const response = await API.get(
-      `/api/v1/rider/nearby-drivers?lat=${lat}&lng=${lng}`,
+      "/api/v1/rider/nearby-drivers",
       {
-        headers: {
-          Authorization: `Bearer ${token}`,
+        params: {
+          lat,
+          lng,
+          vehicleCategory,
         },
-      },
+      }
     );
 
-    console.log('NEARBY DRIVERS:', response.data);
+    console.log("========== NEARBY DRIVER RESPONSE ==========");
+    console.log(JSON.stringify(response.data, null, 2));
 
     return response.data;
   } catch (error) {
     console.log(
-      'GET NEARBY DRIVERS ERROR:',
-      error.response?.data || error.message,
+      "NEARBY DRIVER ERROR:",
+      error.response?.data || error.message
     );
 
     throw error;
