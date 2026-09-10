@@ -71,3 +71,21 @@ export const forgotPassword = async (email) => {
   }
 };
 
+//verifyEmailOtp
+export const verifyEmailOtp = async (email, otp) => {
+  const response = await API.post("/api/v1/users/verify-email", {
+    email,
+    otp,
+  });
+
+  return response.data;
+};
+
+//resendVerificationOtp
+export const resendVerificationOtp = async (email) => {
+  const response = await API.post("/api/v1/users/resend-verification", {
+    email,
+  });
+
+  return response.data;
+};
