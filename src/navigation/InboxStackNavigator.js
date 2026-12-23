@@ -4,7 +4,7 @@ import Inbox from '../Inbox/Inbox';
 import Notifications from '../Inbox/Notifications';
 import MessagesScreen from '../Inbox/MessagesScreen';
 import ChatScreen from '../Inbox/ChatScreen';
-import { StyleSheet } from 'react-native/types_generated/index';
+import { StyleSheet } from 'react-native';
 
 const InboxStack = createStackNavigator();
 

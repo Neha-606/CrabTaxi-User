@@ -1,4 +1,10 @@
-import React, {useEffect, useState, useRef, useContext} from 'react';
+import React, {
+  useEffect,
+  useState,
+  useRef,
+  useContext,
+  useCallback,
+} from 'react';
 import {
   View,
   Text,
@@ -9,25 +15,25 @@ import {
   TouchableOpacity,
 } from 'react-native';
 
-import MapView, {Marker, PROVIDER_GOOGLE} from 'react-native-maps';
+import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import MapViewDirections from 'react-native-maps-directions';
 import Icon from 'react-native-vector-icons/Ionicons';
 
-import {ThemeContext} from '../Theme/ThemeContext';
-import {getNearbyDrivers, createRide} from '../api/rideApi';
-import {getCoordinates} from '../utils/distanceApi';
+import { ThemeContext } from '../Theme/ThemeContext';
+import { getNearbyDrivers, createRide } from '../api/rideApi';
+import { getCoordinates } from '../utils/distanceApi';
 
 const GOOGLE_MAPS_API_KEY = 'AIzaSyBpvvYTAHDS9Led16ScxnJELmRPAX7sOic';
 
 const VEHICLE_META = {
-  TWO_WHEELER: {name: 'Bike', icon: 'bicycle-outline'},
-  SEDAN: {name: 'Sedan', icon: 'car-outline'},
-  SUV: {name: 'SUV', icon: 'car-sport-outline'},
-  PREMIUM_SUV: {name: 'Premium SUV', icon: 'diamond-outline'},
+  TWO_WHEELER: { name: 'Bike', icon: 'bicycle-outline' },
+  SEDAN: { name: 'Sedan', icon: 'car-outline' },
+  SUV: { name: 'SUV', icon: 'car-sport-outline' },
+  PREMIUM_SUV: { name: 'Premium SUV', icon: 'diamond-outline' },
 };
 
-const RideMap = ({route, navigation}) => {
-  const {theme} = useContext(ThemeContext);
+const RideMap = ({ route, navigation }) => {
+  const { theme } = useContext(ThemeContext);
 
   const {
     pickup,
@@ -47,22 +53,6 @@ const RideMap = ({route, navigation}) => {
   const [loading, setLoading] = useState(true);
 
   const mapRef = useRef(null);
-
-  // =====================================================
-  // DEBUG - ROUTE PARAMETERS
-  // =====================================================
-
-  useEffect(() => {
-    console.log('RIDE MAP SCREEN LOADED');
-    console.log('PICKUP:', pickup);
-    console.log('DESTINATION:', destination);
-    console.log('PICKUP LAT/LNG:', pickupLat, pickupLng);
-    console.log('DESTINATION LAT/LNG:', destinationLat, destinationLng);
-    console.log('FARE:', fare);
-    console.log('DISTANCE:', distance);
-    console.log('DURATION:', duration);
-    console.log('VEHICLE CATEGORY:', vehicleCategory);
-  }, []);
 
   // =====================================================
   // HELPERS
@@ -97,7 +87,11 @@ const RideMap = ({route, navigation}) => {
     console.log('PICKUP TEXT:', pickup);
     console.log('DESTINATION TEXT:', destination);
     console.log('ORIGINAL PICKUP LAT/LNG:', pickupLat, pickupLng);
-    console.log('ORIGINAL DESTINATION LAT/LNG:', destinationLat, destinationLng);
+    console.log(
+      'ORIGINAL DESTINATION LAT/LNG:',
+      destinationLat,
+      destinationLng,
+    );
     console.log('VEHICLE CATEGORY:', vehicleCategory);
 
     // VEHICLE VALIDATION
@@ -114,7 +108,7 @@ const RideMap = ({route, navigation}) => {
 
     // PICKUP VALIDATION
     if (!isValidCoordinate(pickupLat, pickupLng)) {
-      console.log('INVALID PICKUP COORDINATES:', {pickupLat, pickupLng});
+      console.log('INVALID PICKUP COORDINATES:', { pickupLat, pickupLng });
 
       Alert.alert(
         'Pickup Error',
@@ -179,7 +173,10 @@ const RideMap = ({route, navigation}) => {
       } catch (error) {
         console.error('DESTINATION GEOCODING ERROR:', error);
 
-        Alert.alert('Destination Error', 'Unable to find destination coordinates.');
+        Alert.alert(
+          'Destination Error',
+          'Unable to find destination coordinates.',
+        );
 
         return;
       }
@@ -291,35 +288,10 @@ const RideMap = ({route, navigation}) => {
   };
 
   // =====================================================
-  // FETCH NEARBY DRIVERS
-  // =====================================================
-
-  useEffect(() => {
-    console.log('NEARBY DRIVER useEffect');
-    console.log('pickupLat:', pickupLat);
-    console.log('pickupLng:', pickupLng);
-    console.log('vehicleCategory:', vehicleCategory);
-
-    if (
-      pickupLat !== null &&
-      pickupLat !== undefined &&
-      pickupLng !== null &&
-      pickupLng !== undefined &&
-      vehicleCategory
-    ) {
-      console.log('VALID DATA FOR NEARBY DRIVER SEARCH');
-
-      fetchDrivers();
-    } else {
-      console.log('CANNOT FETCH NEARBY DRIVERS - REQUIRED DATA MISSING');
-    }
-  }, [pickupLat, pickupLng, vehicleCategory]);
-
-  // =====================================================
   // FETCH DRIVERS FUNCTION
   // =====================================================
 
-  const fetchDrivers = async () => {
+  const fetchDrivers = useCallback(async () => {
     try {
       setLoading(true);
 
@@ -334,7 +306,10 @@ const RideMap = ({route, navigation}) => {
         vehicleCategory,
       );
 
-      console.log('NEARBY DRIVER RAW RESPONSE:', JSON.stringify(response, null, 2));
+      console.log(
+        'NEARBY DRIVER RAW RESPONSE:',
+        JSON.stringify(response, null, 2),
+      );
       console.log('NEARBY DRIVER RESPONSE DATA:', response?.data);
       console.log('TOTAL DRIVERS:', response?.data?.totalDrivers);
       console.log('DRIVERS:', response?.data?.drivers);
@@ -360,7 +335,32 @@ const RideMap = ({route, navigation}) => {
 
       console.log('NEARBY DRIVER SEARCH FINISHED');
     }
-  };
+  }, [pickupLat, pickupLng, vehicleCategory]);
+
+  // =====================================================
+  // FETCH NEARBY DRIVERS
+  // =====================================================
+
+  useEffect(() => {
+    console.log('NEARBY DRIVER useEffect');
+    console.log('pickupLat:', pickupLat);
+    console.log('pickupLng:', pickupLng);
+    console.log('vehicleCategory:', vehicleCategory);
+
+    if (
+      pickupLat !== null &&
+      pickupLat !== undefined &&
+      pickupLng !== null &&
+      pickupLng !== undefined &&
+      vehicleCategory
+    ) {
+      console.log('VALID DATA FOR NEARBY DRIVER SEARCH');
+
+      fetchDrivers();
+    } else {
+      console.log('CANNOT FETCH NEARBY DRIVERS - REQUIRED DATA MISSING');
+    }
+  }, [pickupLat, pickupLng, vehicleCategory, fetchDrivers]);
 
   // =====================================================
   // LOCATION CHECK
@@ -373,9 +373,9 @@ const RideMap = ({route, navigation}) => {
     pickupLng === undefined
   ) {
     return (
-      <View style={[styles.center, {backgroundColor: theme.background}]}>
+      <View style={[styles.center, { backgroundColor: theme.background }]}>
         <Icon name="location-outline" size={44} color={theme.primary} />
-        <Text style={[styles.centerText, {color: theme.text}]}>
+        <Text style={[styles.centerText, { color: theme.text }]}>
           Waiting for location...
         </Text>
       </View>
@@ -388,10 +388,10 @@ const RideMap = ({route, navigation}) => {
 
   if (loading) {
     return (
-      <View style={[styles.center, {backgroundColor: theme.background}]}>
+      <View style={[styles.center, { backgroundColor: theme.background }]}>
         <ActivityIndicator size="large" color={theme.primary} />
 
-        <Text style={[styles.centerText, {color: theme.text}]}>
+        <Text style={[styles.centerText, { color: theme.text }]}>
           Finding nearby drivers...
         </Text>
       </View>
@@ -408,7 +408,7 @@ const RideMap = ({route, navigation}) => {
   };
 
   return (
-    <View style={[styles.container, {backgroundColor: theme.background}]}>
+    <View style={[styles.container, { backgroundColor: theme.background }]}>
       <MapView
         ref={mapRef}
         provider={PROVIDER_GOOGLE}
@@ -530,7 +530,7 @@ const RideMap = ({route, navigation}) => {
         onPress={() => navigation.goBack()}
         style={[
           styles.backButton,
-          {backgroundColor: theme.background, borderColor: theme.primary},
+          { backgroundColor: theme.background, borderColor: theme.primary },
         ]}
       >
         <Icon name="arrow-back" size={24} color={theme.primary} />
@@ -541,11 +541,11 @@ const RideMap = ({route, navigation}) => {
       <View
         style={[
           styles.driversBadge,
-          {backgroundColor: theme.background, borderColor: theme.primary},
+          { backgroundColor: theme.background, borderColor: theme.primary },
         ]}
       >
         <Icon name="car-outline" size={16} color={theme.primary} />
-        <Text style={[styles.driversBadgeText, {color: theme.text}]}>
+        <Text style={[styles.driversBadgeText, { color: theme.text }]}>
           {drivers.length} nearby
         </Text>
       </View>
@@ -555,7 +555,7 @@ const RideMap = ({route, navigation}) => {
       <View
         style={[
           styles.sheet,
-          {backgroundColor: theme.background, borderColor: '#ddd'},
+          { backgroundColor: theme.background, borderColor: '#ddd' },
         ]}
       >
         <View style={styles.handle} />
@@ -564,19 +564,19 @@ const RideMap = ({route, navigation}) => {
 
         <View style={styles.vehicleRow}>
           <View
-            style={[styles.vehicleIcon, {backgroundColor: theme.primary}]}
+            style={[styles.vehicleIcon, { backgroundColor: theme.primary }]}
           >
             <Icon name={vehicleMeta.icon} size={28} color={theme.text} />
           </View>
 
           <View style={styles.vehicleInfo}>
-            <Text style={[styles.vehicleName, {color: theme.text}]}>
+            <Text style={[styles.vehicleName, { color: theme.text }]}>
               {vehicleMeta.name}
             </Text>
 
             <View style={styles.statsRow}>
               <Icon name="navigate-outline" size={13} color={theme.primary} />
-              <Text style={[styles.statText, {color: theme.text}]}>
+              <Text style={[styles.statText, { color: theme.text }]}>
                 {distance} km
               </Text>
 
@@ -586,13 +586,13 @@ const RideMap = ({route, navigation}) => {
                 color={theme.primary}
                 style={styles.statGap}
               />
-              <Text style={[styles.statText, {color: theme.text}]}>
+              <Text style={[styles.statText, { color: theme.text }]}>
                 {duration} min
               </Text>
             </View>
           </View>
 
-          <Text style={[styles.fareText, {color: theme.text}]}>₹{fare}</Text>
+          <Text style={[styles.fareText, { color: theme.text }]}>₹{fare}</Text>
         </View>
 
         <View style={styles.divider} />
@@ -601,24 +601,26 @@ const RideMap = ({route, navigation}) => {
 
         <View style={styles.routeRow}>
           <View style={styles.timeline}>
-            <View style={[styles.dot, {borderColor: theme.primary}]}>
+            <View style={[styles.dot, { borderColor: theme.primary }]}>
               <View
-                style={[styles.dotInner, {backgroundColor: theme.primary}]}
+                style={[styles.dotInner, { backgroundColor: theme.primary }]}
               />
             </View>
 
-            <View style={[styles.timelineLine, {borderColor: theme.primary}]} />
+            <View
+              style={[styles.timelineLine, { borderColor: theme.primary }]}
+            />
 
             <Icon name="flag" size={18} color={theme.primary} />
           </View>
 
           <View style={styles.routeText}>
             <View style={styles.routeBlock}>
-              <Text style={[styles.routeLabel, {color: theme.text}]}>
+              <Text style={[styles.routeLabel, { color: theme.text }]}>
                 Pickup
               </Text>
               <Text
-                style={[styles.routeValue, {color: theme.text}]}
+                style={[styles.routeValue, { color: theme.text }]}
                 numberOfLines={1}
               >
                 {pickup}
@@ -626,11 +628,11 @@ const RideMap = ({route, navigation}) => {
             </View>
 
             <View style={styles.routeBlock}>
-              <Text style={[styles.routeLabel, {color: theme.text}]}>
+              <Text style={[styles.routeLabel, { color: theme.text }]}>
                 Dropoff
               </Text>
               <Text
-                style={[styles.routeValue, {color: theme.text}]}
+                style={[styles.routeValue, { color: theme.text }]}
                 numberOfLines={1}
               >
                 {destination}
@@ -656,13 +658,13 @@ const RideMap = ({route, navigation}) => {
           {creatingRide ? (
             <View style={styles.btnRow}>
               <ActivityIndicator size="small" color={theme.text} />
-              <Text style={[styles.confirmText, {color: theme.text}]}>
+              <Text style={[styles.confirmText, { color: theme.text }]}>
                 Creating Ride...
               </Text>
             </View>
           ) : (
             <View style={styles.btnRow}>
-              <Text style={[styles.confirmText, {color: theme.text}]}>
+              <Text style={[styles.confirmText, { color: theme.text }]}>
                 Confirm Ride
               </Text>
               <Icon name="arrow-forward" size={20} color={theme.text} />
