@@ -4,6 +4,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   Image,
+  ScrollView,
 } from 'react-native';
 
 import React, {useContext, useState, useEffect} from 'react';
@@ -13,6 +14,14 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import {ThemeContext} from '../Theme/ThemeContext';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const MENU_ITEMS = [
+  {name: 'Profile', icon: 'person-outline'},
+  {name: 'Wallet', icon: 'account-balance-wallet'},
+  {name: 'Activity', icon: 'history'},
+  {name: 'Help', icon: 'help-outline'},
+  {name: 'Settings', icon: 'settings'},
+];
 
 const CustomDrawer = ({navigation}) => {
   const {theme, toggleTheme, isDark} = useContext(ThemeContext);
@@ -48,7 +57,7 @@ const CustomDrawer = ({navigation}) => {
   const handleNavigation = item => {
     if (item === 'Activity') {
       navigation.navigate('RideHistory', {
-        screen: 'Activity',
+        screen: 'PastRides',
       });
     } else {
       navigation.navigate(item);
@@ -65,106 +74,119 @@ const CustomDrawer = ({navigation}) => {
           backgroundColor: theme.background,
         },
       ]}>
-
       {/* ================= HEADER ================= */}
 
       <View style={styles.header}>
+        <View style={styles.headerTop}>
+          <View style={styles.headerSpacer} />
 
-        <TouchableOpacity
-          onPress={() => navigation.closeDrawer()}
-          style={styles.closeBtn}>
-          <Icon name="close" size={30} color="red" />
-        </TouchableOpacity>
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={() => navigation.closeDrawer()}
+            style={styles.closeBtn}>
+            <Icon name="close" size={22} color="red" />
+          </TouchableOpacity>
+        </View>
 
         {avatar ? (
-          <Image
-            source={{uri: avatar}}
-            style={styles.avatar}
-          />
+          <Image source={{uri: avatar}} style={styles.avatar} />
         ) : (
-          <Icon
-            name="person"
-            style={[
-              styles.profileIcon,
-              {
-                color: theme.text,
-              },
-            ]}
-          />
+          <View style={styles.avatarPlaceholder}>
+            <Icon
+              name="person"
+              size={48}
+              color={theme.text}
+            />
+          </View>
         )}
 
+        <Text style={[styles.headerTitle, {color: theme.text}]}>
+          My Account
+        </Text>
       </View>
+
+      <View style={styles.divider} />
 
       {/* ================= MENU ================= */}
 
-      {['Profile', 'Wallet', 'Activity', 'Help', 'Settings'].map(item => (
+      <ScrollView
+        style={styles.menuScroll}
+        showsVerticalScrollIndicator={false}>
+        {MENU_ITEMS.map(item => (
+          <TouchableOpacity
+            key={item.name}
+            activeOpacity={0.7}
+            style={styles.menuItem}
+            onPress={() => handleNavigation(item.name)}>
+            <View style={styles.menuIconBox}>
+              <Icon name={item.icon} size={22} color="#F97316" />
+            </View>
+
+            <Text
+              style={[
+                styles.menuText,
+                {
+                  color: theme.text,
+                },
+              ]}>
+              {item.name}
+            </Text>
+
+            <Icon
+              name="chevron-right"
+              size={24}
+              color="#F97316"
+            />
+          </TouchableOpacity>
+        ))}
+
+        {/* ================= LOGOUT ================= */}
+
         <TouchableOpacity
-          key={item}
+          activeOpacity={0.7}
           style={styles.menuItem}
-          onPress={() => handleNavigation(item)}>
+          onPress={handleLogout}>
+          <View style={styles.logoutIconBox}>
+            <Icon name="logout" size={22} color="red" />
+          </View>
 
-          <Text
-            style={[
-              styles.menuText,
-              {
-                color: theme.text,
-              },
-            ]}>
-            {item}
-          </Text>
-
+          <Text style={styles.logout}>Log Out</Text>
         </TouchableOpacity>
-      ))}
+      </ScrollView>
 
-      {/* ================= LOGOUT ================= */}
+      {/* ================= BOTTOM ACTIONS ================= */}
 
-      <TouchableOpacity
-        style={styles.menuItem}
-        onPress={handleLogout}>
+      <View style={styles.bottom}>
+        {/* THEME */}
 
-        <Text style={styles.logout}>
-          Log Out
-        </Text>
+        <TouchableOpacity
+          activeOpacity={0.7}
+          onPress={toggleTheme}
+          style={styles.night}>
+          <Text
+            style={{
+              color: theme.text,
+              fontSize: 16,
+              fontWeight: '600',
+            }}>
+            {isDark ? '☀ Day Mode' : '🌙 Night Mode'}
+          </Text>
+        </TouchableOpacity>
 
-      </TouchableOpacity>
+        {/* EMERGENCY */}
 
-      {/* ================= EMERGENCY ================= */}
-
-      <TouchableOpacity
-        style={styles.emergencyBtn}
-        onPress={() => {
-          navigation.navigate('Emergency');
-          navigation.closeDrawer();
-        }}>
-
-        <Icon
-          name="warning"
-          size={18}
-          color="#fff"
-        />
-
-        <Text style={styles.emergencyText}>
-          Emergency
-        </Text>
-
-      </TouchableOpacity>
-
-      {/* ================= THEME ================= */}
-
-      <TouchableOpacity
-        onPress={toggleTheme}
-        style={styles.night}>
-
-        <Text
-          style={{
-            color: theme.text,
-            fontSize: 18,
+        {/* <TouchableOpacity
+          activeOpacity={0.85}
+          style={styles.emergencyBtn}
+          onPress={() => {
+            navigation.navigate('Emergency');
+            navigation.closeDrawer();
           }}>
-          {isDark ? '☀ Day Mode' : '🌙 Night Mode'}
-        </Text>
+          <Icon name="warning" size={20} color="#fff" />
 
-      </TouchableOpacity>
-
+          <Text style={styles.emergencyText}>Emergency</Text>
+        </TouchableOpacity> */}
+      </View>
     </View>
   );
 };
@@ -172,79 +194,152 @@ const CustomDrawer = ({navigation}) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingTop: 36,
+    paddingBottom: 20,
     borderLeftWidth: 4,
     borderTopWidth: 4,
     borderBottomWidth: 4,
-    borderColor: '#00bf63',
+    borderColor: '#F97316',
     borderRadius: 10,
   },
 
+  // Header
+
   header: {
+    alignItems: 'center',
+  },
+
+  headerTop: {
     flexDirection: 'row',
+    alignSelf: 'stretch',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 20,
+  },
+
+  headerSpacer: {
+    width: 36,
   },
 
   closeBtn: {
-    borderWidth: 3,
-    borderColor: '#00bf63',
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 2,
+    borderColor: '#F97316',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 
   avatar: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    borderWidth: 2,
-    borderColor: '#00bf63',
+    width: 90,
+    height: 90,
+    borderRadius: 45,
+    borderWidth: 3,
+    borderColor: '#F97316',
+    marginTop: -6,
   },
 
-  profileIcon: {
-    fontSize: 50,
-    borderWidth: 2,
-    borderColor: '#00bf63',
-    padding: 10,
-    borderRadius: 40,
+  avatarPlaceholder: {
+    width: 90,
+    height: 90,
+    borderRadius: 45,
+    borderWidth: 3,
+    borderColor: '#F97316',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: -6,
+  },
+
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    marginTop: 12,
+  },
+
+  divider: {
+    height: 1,
+    backgroundColor: '#F97316',
+    opacity: 0.4,
+    marginVertical: 20,
+  },
+
+  // Menu
+
+  menuScroll: {
+    flex: 1,
   },
 
   menuItem: {
-    paddingVertical: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+    marginBottom: 6,
+  },
+
+  menuIconBox: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: '#F97316',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 14,
+  },
+
+  logoutIconBox: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: 'red',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 14,
   },
 
   menuText: {
-    fontSize: 20,
+    flex: 1,
+    fontSize: 17,
     fontWeight: '600',
-    textAlign: 'center',
   },
 
   logout: {
-    fontSize: 18,
+    flex: 1,
+    fontSize: 17,
     fontWeight: '700',
     color: 'red',
-    textAlign: 'center',
   },
 
-  emergencyBtn: {
-    flexDirection: 'row',
-    backgroundColor: 'red',
-    padding: 14,
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 20,
-  },
+  // Bottom
 
-  emergencyText: {
-    color: '#fff',
-    fontWeight: '700',
-    fontSize: 16,
+  bottom: {
+    paddingTop: 12,
   },
 
   night: {
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 25,
+    paddingVertical: 10,
+  },
+
+  emergencyBtn: {
+    flexDirection: 'row',
+    backgroundColor: 'red',
+    minHeight: 54,
+    paddingHorizontal: 14,
+    borderRadius: 14,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 8,
+    gap: 8,
+  },
+
+  emergencyText: {
+    color: '#fff',
+    fontWeight: '700',
+    fontSize: 17,
   },
 });
 

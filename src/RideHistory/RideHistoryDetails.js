@@ -1,3 +1,4 @@
+
 import React, {useEffect, useState} from 'react';
 import {
   View,
@@ -7,10 +8,56 @@ import {
   TouchableOpacity,
   Image,
   ActivityIndicator,
+  StatusBar,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-
 import {getDriverDetails} from '../api/rideApi';
+
+const COLORS = {
+  primary: '#F97316',
+  primaryDark: '#F97316',
+  primarySoft: '#FFFFFF',
+  background: '#FFFFFF',
+  surface: '#FFFFFF',
+  text: '#000000',
+  secondaryText: '#000000',
+  muted: '#000000',
+  border: '#FFFFFF',
+  green: '#16A34A',
+  red: '#DC2626',
+  purple: '#F97316',
+  amber: '#F97316',
+};
+
+const SectionHeading = ({icon, title, subtitle}) => (
+  <View style={styles.sectionHeading}>
+    <View style={styles.sectionHeadingIcon}>
+      <Icon name={icon} size={20} color={COLORS.primary} />
+    </View>
+
+    <View style={styles.sectionHeadingText}>
+      <Text style={styles.sectionTitle}>{title}</Text>
+      <Text style={styles.sectionSubtitle}>{subtitle}</Text>
+    </View>
+  </View>
+);
+
+const InfoRow = ({icon, label, value, last = false}) => (
+  <View style={[styles.infoRow, last && styles.infoRowLast]}>
+    <View style={styles.infoIconContainer}>
+      <Icon name={icon} size={19} color={COLORS.primary} />
+    </View>
+
+    <View style={styles.infoContent}>
+      <Text style={styles.infoLabel}>{label}</Text>
+      <Text selectable style={styles.infoValue}>
+        {value !== undefined && value !== null && value !== ''
+          ? String(value)
+          : 'N/A'}
+      </Text>
+    </View>
+  </View>
+);
 
 const RideDetails = ({route, navigation}) => {
   const ride = route?.params?.ride;
@@ -18,147 +65,192 @@ const RideDetails = ({route, navigation}) => {
   const [driverDetails, setDriverDetails] = useState(null);
   const [driverLoading, setDriverLoading] = useState(false);
 
-  // =====================================================
-  // FETCH DRIVER DETAILS
-  // =====================================================
-
   useEffect(() => {
+    let isMounted = true;
+
     const fetchDriverDetails = async () => {
       const driverId = ride?.driverId?._id;
 
       if (!driverId) {
-        console.log('NO DRIVER ID FOUND');
+        setDriverDetails(null);
         return;
       }
 
       try {
         setDriverLoading(true);
 
-        console.log(
-          'FETCHING DRIVER DETAILS FOR:',
-          driverId,
-        );
-
         const response = await getDriverDetails(driverId);
 
-        console.log(
-          'DRIVER DETAILS RESPONSE:',
-          JSON.stringify(response, null, 2),
-        );
-
-        /*
-          API response:
-
-          {
-            statusCode: 200,
-            data: {
-              _id: "...",
-              phoneNumber: "...",
-              driverProfile: {
-                fullname: "aditya",
-                avatar: "https://..."
-              }
-            }
-          }
-
-          getDriverDetails() returns response.data.
-
-          Therefore:
-
-          response.data = driver user object
-          response.data.driverProfile = driver profile
-        */
-
-        setDriverDetails(response?.data || null);
+        if (isMounted) {
+          setDriverDetails(response?.data || null);
+        }
       } catch (error) {
         console.log(
           'DRIVER DETAILS ERROR:',
           error?.response?.data || error?.message,
         );
       } finally {
-        setDriverLoading(false);
+        if (isMounted) {
+          setDriverLoading(false);
+        }
       }
     };
 
     fetchDriverDetails();
-  }, [ride]);
 
-  // =====================================================
-  // SAFETY CHECK
-  // =====================================================
+    return () => {
+      isMounted = false;
+    };
+  }, [ride?.driverId?._id]);
+
+  const formatStatus = value => {
+    if (!value) {
+      return 'Unknown';
+    }
+
+    return value.charAt(0).toUpperCase() + value.slice(1);
+  };
+
+  const getStatusColor = value => {
+    switch (value?.toLowerCase()) {
+      case 'completed':
+        return COLORS.green;
+
+      case 'cancelled':
+      case 'canceled':
+        return COLORS.red;
+
+      case 'accepted':
+        return COLORS.primary;
+
+      case 'pending':
+      case 'requested':
+        return COLORS.primary;
+
+      case 'ongoing':
+      case 'started':
+        return COLORS.primary;
+
+      default:
+        return COLORS.text;
+    }
+  };
+
+  const formatDate = date => {
+    if (!date) {
+      return 'N/A';
+    }
+
+    try {
+      const parsedDate = new Date(date);
+
+      if (Number.isNaN(parsedDate.getTime())) {
+        return 'N/A';
+      }
+
+      return parsedDate.toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      });
+    } catch (error) {
+      return 'N/A';
+    }
+  };
+
+  const formatTime = date => {
+    if (!date) {
+      return 'N/A';
+    }
+
+    try {
+      const parsedDate = new Date(date);
+
+      if (Number.isNaN(parsedDate.getTime())) {
+        return 'N/A';
+      }
+
+      return parsedDate.toLocaleTimeString('en-IN', {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    } catch (error) {
+      return 'N/A';
+    }
+  };
 
   if (!ride) {
     return (
       <View style={styles.container}>
+        <StatusBar
+          barStyle="dark-content"
+          backgroundColor={COLORS.surface}
+        />
+
         <View style={styles.header}>
           <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
             style={styles.backButton}
             onPress={() => navigation.goBack()}>
-            <Icon
-              name="arrow-back"
-              size={24}
-              color="#111827"
-            />
+            <Icon name="arrow-back" size={22} color={COLORS.text} />
           </TouchableOpacity>
 
-          <Text style={styles.headerTitle}>
-            Ride Details
-          </Text>
+          <Text style={styles.headerTitle}>Ride details</Text>
 
           <View style={styles.headerRight} />
         </View>
 
         <View style={styles.emptyContainer}>
-          <Icon
-            name="alert-circle-outline"
-            size={60}
-            color="#DC2626"
-          />
+          <View style={styles.emptyIconWrap}>
+            <Icon
+              name="document-text-outline"
+              size={34}
+              color={COLORS.primary}
+            />
+          </View>
 
-          <Text style={styles.emptyTitle}>
-            Ride Not Found
-          </Text>
+          <Text style={styles.emptyTitle}>Ride not found</Text>
 
           <Text style={styles.emptyText}>
-            Ride details are not available.
+            We couldn't find the details for this ride. Please go back and try
+            again.
           </Text>
+
+          <TouchableOpacity
+            style={styles.primaryButton}
+            onPress={() => navigation.goBack()}
+            activeOpacity={0.85}>
+            <Text style={styles.primaryButtonText}>Go back</Text>
+          </TouchableOpacity>
         </View>
       </View>
     );
   }
 
-  // =====================================================
-  // RIDE DATA
-  // =====================================================
-
   const pickupLat = ride?.pickup?.lat;
   const pickupLng = ride?.pickup?.lng;
-
   const dropoffLat = ride?.dropoff?.lat;
   const dropoffLng = ride?.dropoff?.lng;
 
   const fareAmount = ride?.fare?.amount;
   const distance = ride?.fare?.distance;
   const duration = ride?.fare?.duration;
-
   const currency = ride?.fare?.currency || 'INR';
 
   const status = ride?.status || 'Unknown';
-
   const otp = ride?.otp;
-
   const createdAt = ride?.createdAt;
-
-  // =====================================================
-  // DRIVER DATA
-  // =====================================================
 
   const driverName =
     driverDetails?.driverProfile?.fullname ||
+    ride?.driverId?.driverProfile?.fullname ||
+    ride?.driverId?.fullname ||
     'Driver';
 
   const driverAvatar =
     driverDetails?.driverProfile?.avatar ||
+    ride?.driverId?.driverProfile?.avatar ||
     null;
 
   const driverPhone =
@@ -167,371 +259,226 @@ const RideDetails = ({route, navigation}) => {
     'Not available';
 
   const driverId =
-    driverDetails?._id ||
-    ride?.driverId?._id ||
-    'Not available';
-
-  // =====================================================
-  // FORMAT STATUS
-  // =====================================================
-
-  const formatStatus = value => {
-    if (!value) {
-      return 'Unknown';
-    }
-
-    return (
-      value.charAt(0).toUpperCase() +
-      value.slice(1)
-    );
-  };
-
-  // =====================================================
-  // STATUS COLOR
-  // =====================================================
-
-  const getStatusColor = value => {
-    switch (value?.toLowerCase()) {
-      case 'completed':
-        return '#16A34A';
-
-      case 'cancelled':
-      case 'canceled':
-        return '#DC2626';
-
-      case 'accepted':
-        return '#2563EB';
-
-      case 'pending':
-        return '#D97706';
-
-      case 'ongoing':
-      case 'started':
-        return '#7C3AED';
-
-      default:
-        return '#6B7280';
-    }
-  };
-
-  // =====================================================
-  // FORMAT DATE
-  // =====================================================
-
-  const formatDate = date => {
-    if (!date) {
-      return 'N/A';
-    }
-
-    try {
-      return new Date(date).toLocaleDateString(
-        'en-IN',
-        {
-          day: '2-digit',
-          month: 'short',
-          year: 'numeric',
-        },
-      );
-    } catch (error) {
-      return 'N/A';
-    }
-  };
-
-  // =====================================================
-  // FORMAT TIME
-  // =====================================================
-
-  const formatTime = date => {
-    if (!date) {
-      return 'N/A';
-    }
-
-    try {
-      return new Date(date).toLocaleTimeString(
-        'en-IN',
-        {
-          hour: '2-digit',
-          minute: '2-digit',
-        },
-      );
-    } catch (error) {
-      return 'N/A';
-    }
-  };
-
-  // =====================================================
-  // LOCATION TEXT
-  // =====================================================
+    driverDetails?._id || ride?.driverId?._id || 'Not available';
 
   const pickupText =
-    pickupLat !== undefined &&
-    pickupLng !== undefined
+    pickupLat !== undefined && pickupLng !== undefined
       ? `${pickupLat}, ${pickupLng}`
       : 'Pickup location unavailable';
 
   const destinationText =
-    dropoffLat !== undefined &&
-    dropoffLng !== undefined
+    dropoffLat !== undefined && dropoffLng !== undefined
       ? `${dropoffLat}, ${dropoffLng}`
       : 'Destination unavailable';
 
-  // =====================================================
-  // INFO ROW
-  // =====================================================
-
-  const InfoRow = ({icon, label, value}) => {
-    return (
-      <View style={styles.infoRow}>
-        <View style={styles.infoIconContainer}>
-          <Icon
-            name={icon}
-            size={20}
-            color="#2563EB"
-          />
-        </View>
-
-        <View style={styles.infoContent}>
-          <Text style={styles.infoLabel}>
-            {label}
-          </Text>
-
-          <Text style={styles.infoValue}>
-            {value !== undefined &&
-            value !== null &&
-            value !== ''
-              ? value
-              : 'N/A'}
-          </Text>
-        </View>
-      </View>
-    );
-  };
-
-  // =====================================================
-  // RETURN
-  // =====================================================
+  const statusColor = getStatusColor(status);
 
   return (
     <View style={styles.container}>
-
-      {/* ================================================= */}
-      {/* HEADER */}
-      {/* ================================================= */}
+      <StatusBar
+        barStyle="dark-content"
+        backgroundColor={COLORS.surface}
+      />
 
       <View style={styles.header}>
         <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
           style={styles.backButton}
-          onPress={() => navigation.goBack()}>
-          <Icon
-            name="arrow-back"
-            size={24}
-            color="#111827"
-          />
+          onPress={() => navigation.goBack()}
+          activeOpacity={0.75}>
+          <Icon name="arrow-back" size={22} color={COLORS.text} />
         </TouchableOpacity>
 
-        <Text style={styles.headerTitle}>
-          Ride Details
-        </Text>
+        <View style={styles.headerTitleWrap}>
+          <Text style={styles.headerTitle}>Ride details</Text>
+          <Text style={styles.headerSubtitle}>Your trip summary</Text>
+        </View>
 
-        <View style={styles.headerRight} />
+        <View style={styles.headerRight}>
+          <Icon name="receipt-outline" size={21} color={COLORS.primary} />
+        </View>
       </View>
 
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}>
+        {/* Ride status */}
+        <View style={styles.heroCard}>
+          <View style={styles.heroTopRow}>
+            <View style={styles.heroIconWrap}>
+              <Icon
+                name="car-sport"
+                size={25}
+                color={COLORS.primary}
+              />
+            </View>
 
-        {/* ================================================= */}
-        {/* STATUS CARD */}
-        {/* ================================================= */}
+            <View style={styles.heroTitleWrap}>
+              <Text style={styles.eyebrow}>RIDE STATUS</Text>
+              <Text style={[styles.statusText, {color: statusColor}]}>
+                {formatStatus(status)}
+              </Text>
+            </View>
 
-        <View style={styles.statusCard}>
-          <View>
-            <Text style={styles.statusLabel}>
-              Ride Status
-            </Text>
-
-            <Text
-              style={[
-                styles.statusText,
-                {
-                  color: getStatusColor(status),
-                },
-              ]}>
-              {formatStatus(status)}
-            </Text>
+            <View style={[styles.statusPill, {borderColor: statusColor}]}>
+              <View
+                style={[styles.statusDot, {backgroundColor: statusColor}]}
+              />
+              <Text style={[styles.statusPillText, {color: statusColor}]}>
+                {formatStatus(status)}
+              </Text>
+            </View>
           </View>
 
-          <View
-            style={[
-              styles.statusDot,
-              {
-                backgroundColor:
-                  getStatusColor(status),
-              },
-            ]}
-          />
+          <View style={styles.heroDivider} />
+
+          <View style={styles.heroMetaRow}>
+            <View style={styles.heroMetaItem}>
+              <Icon
+                name="calendar-outline"
+                size={16}
+                color={COLORS.secondaryText}
+              />
+              <Text style={styles.heroMetaText}>
+                {formatDate(createdAt)}
+              </Text>
+            </View>
+
+            <View style={styles.metaDot} />
+
+            <View style={styles.heroMetaItem}>
+              <Icon
+                name="time-outline"
+                size={16}
+                color={COLORS.secondaryText}
+              />
+              <Text style={styles.heroMetaText}>
+                {formatTime(createdAt)}
+              </Text>
+            </View>
+          </View>
         </View>
 
-        {/* ================================================= */}
-        {/* RIDE INFORMATION */}
-        {/* ================================================= */}
-
+        {/* Pickup and destination */}
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>
-            Ride Information
-          </Text>
-
-          <InfoRow
-            icon="calendar-outline"
-            label="Date"
-            value={formatDate(createdAt)}
+          <SectionHeading
+            icon="navigate-outline"
+            title="Trip route"
+            subtitle="Pickup and destination"
           />
 
-          <InfoRow
-            icon="time-outline"
-            label="Time"
-            value={formatTime(createdAt)}
-          />
-
-          <InfoRow
-            icon="document-text-outline"
-            label="Ride ID"
-            value={ride?._id || 'N/A'}
-          />
-        </View>
-
-        {/* ================================================= */}
-        {/* LOCATIONS */}
-        {/* ================================================= */}
-
-        <View style={styles.card}>
-          <Text style={styles.sectionTitle}>
-            Locations
-          </Text>
-
-          {/* PICKUP */}
-
-          <View style={styles.locationContainer}>
-            <View style={styles.locationIconColumn}>
-              <View style={styles.pickupIcon}>
-                <Icon
-                  name="location"
-                  size={18}
-                  color="#FFFFFF"
-                />
+          <View style={styles.routeRow}>
+            <View style={styles.routeRail}>
+              <View style={styles.pickupDot}>
+                <View style={styles.pickupDotInner} />
               </View>
 
-              <View style={styles.verticalLine} />
+              <View style={styles.routeLine} />
+
+              <View style={styles.destinationDot}>
+                <Icon name="flag" size={13} color={COLORS.surface} />
+              </View>
             </View>
 
-            <View style={styles.locationContent}>
-              <Text style={styles.locationLabel}>
-                Pickup
-              </Text>
+            <View style={styles.routeContent}>
+              <View style={styles.routePoint}>
+                <Text style={[styles.routeLabel, {color: COLORS.green}]}>
+                  PICKUP LOCATION
+                </Text>
+                <Text selectable style={styles.routeValue}>
+                  {pickupText}
+                </Text>
+              </View>
 
-              <Text style={styles.locationText}>
-                {pickupText}
+              <View style={styles.routePointDestination}>
+                <Text style={[styles.routeLabel, {color: COLORS.red}]}>
+                  DESTINATION
+                </Text>
+                <Text selectable style={styles.routeValue}>
+                  {destinationText}
+                </Text>
+              </View>
+            </View>
+          </View>
+        </View>
+
+        {/* Fare and trip statistics */}
+        <View style={styles.fareCard}>
+          <View style={styles.fareCardHeader}>
+            <View>
+              <Text style={styles.fareEyebrow}>TOTAL FARE</Text>
+              <Text style={styles.fareAmount}>
+                {currency === 'INR' ? '₹' : `${currency} `}
+                {typeof fareAmount === 'number'
+                  ? fareAmount.toFixed(2)
+                  : fareAmount || '0.00'}
               </Text>
+            </View>
+
+            <View style={styles.fareIconWrap}>
+              <Icon
+                name="wallet-outline"
+                size={24}
+                color={COLORS.primary}
+              />
             </View>
           </View>
 
-          {/* DESTINATION */}
-
-          <View style={styles.locationContainer}>
-            <View style={styles.locationIconColumn}>
-              <View style={styles.destinationIcon}>
+          <View style={styles.fareStats}>
+            <View style={styles.fareStat}>
+              <View style={styles.statIconWrap}>
                 <Icon
-                  name="flag"
+                  name="speedometer-outline"
                   size={17}
-                  color="#FFFFFF"
+                  color={COLORS.primary}
                 />
+              </View>
+
+              <View>
+                <Text style={styles.statLabel}>Distance</Text>
+                <Text style={styles.statValue}>
+                  {distance !== undefined && distance !== null
+                    ? `${distance} km`
+                    : 'N/A'}
+                </Text>
               </View>
             </View>
 
-            <View style={styles.locationContent}>
-              <Text style={styles.locationLabel}>
-                Destination
-              </Text>
+            <View style={styles.statSeparator} />
 
-              <Text style={styles.locationText}>
-                {destinationText}
-              </Text>
+            <View style={styles.fareStat}>
+              <View style={styles.statIconWrap}>
+                <Icon
+                  name="hourglass-outline"
+                  size={17}
+                  color={COLORS.primary}
+                />
+              </View>
+
+              <View>
+                <Text style={styles.statLabel}>Duration</Text>
+                <Text style={styles.statValue}>
+                  {duration !== undefined && duration !== null
+                    ? `${duration} min`
+                    : 'N/A'}
+                </Text>
+              </View>
             </View>
           </View>
         </View>
 
-        {/* ================================================= */}
-        {/* FARE DETAILS */}
-        {/* ================================================= */}
-
+        {/* Driver details */}
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>
-            Fare Details
-          </Text>
-
-          <View style={styles.fareMainRow}>
-            <Text style={styles.fareLabel}>
-              Total Fare
-            </Text>
-
-            <Text style={styles.fareAmount}>
-              {currency === 'INR'
-                ? '₹'
-                : `${currency} `}
-
-              {typeof fareAmount === 'number'
-                ? fareAmount.toFixed(2)
-                : fareAmount || '0.00'}
-            </Text>
-          </View>
-
-          <View style={styles.divider} />
-
-          <View style={styles.fareRow}>
-            <View>
-              <Text style={styles.smallLabel}>
-                Distance
-              </Text>
-
-              <Text style={styles.smallValue}>
-                {distance !== undefined &&
-                distance !== null
-                  ? `${distance} km`
-                  : 'N/A'}
-              </Text>
-            </View>
-
-            <View>
-              <Text style={styles.smallLabel}>
-                Duration
-              </Text>
-
-              <Text style={styles.smallValue}>
-                {duration !== undefined &&
-                duration !== null
-                  ? `${duration} min`
-                  : 'N/A'}
-              </Text>
-            </View>
-          </View>
-        </View>
-
-        {/* ================================================= */}
-        {/* DRIVER INFORMATION */}
-        {/* ================================================= */}
-
-        <View style={styles.card}>
-          <Text style={styles.sectionTitle}>
-            Driver Information
-          </Text>
+          <SectionHeading
+            icon="person-circle-outline"
+            title="Driver details"
+            subtitle="Your assigned driver"
+          />
 
           {driverLoading ? (
             <View style={styles.driverLoading}>
-              <ActivityIndicator
-                size="small"
-                color="#2563EB"
-              />
-
+              <ActivityIndicator size="small" color={COLORS.primary} />
               <Text style={styles.loadingText}>
                 Loading driver information...
               </Text>
@@ -539,15 +486,10 @@ const RideDetails = ({route, navigation}) => {
           ) : (
             <>
               <View style={styles.driverHeader}>
-
-                {/* DRIVER AVATAR */}
-
                 <View style={styles.driverAvatarContainer}>
                   {driverAvatar ? (
                     <Image
-                      source={{
-                        uri: driverAvatar,
-                      }}
+                      source={{uri: driverAvatar}}
                       style={styles.driverAvatarImage}
                       resizeMode="cover"
                     />
@@ -555,461 +497,650 @@ const RideDetails = ({route, navigation}) => {
                     <View style={styles.driverAvatarFallback}>
                       <Icon
                         name="person"
-                        size={32}
-                        color="#2563EB"
+                        size={31}
+                        color={COLORS.primary}
                       />
                     </View>
                   )}
                 </View>
 
-                {/* DRIVER NAME */}
-
                 <View style={styles.driverTitleContainer}>
-                  <Text style={styles.driverTitle}>
-                    {driverName}
-                  </Text>
+                  <Text style={styles.driverTitle}>{driverName}</Text>
 
-                  <Text style={styles.driverSubtitle}>
-                    Driver
-                  </Text>
+                  <View style={styles.driverRoleRow}>
+                    <Icon
+                      name="shield-checkmark"
+                      size={14}
+                      color={COLORS.green}
+                    />
+                    <Text style={styles.driverSubtitle}>
+                      Assigned driver
+                    </Text>
+                  </View>
                 </View>
               </View>
 
-              <View style={styles.divider} />
+              <View style={styles.sectionDivider} />
 
               <InfoRow
                 icon="call-outline"
-                label="Phone Number"
+                label="Phone number"
                 value={driverPhone}
               />
 
               <InfoRow
-                icon="person-circle-outline"
+                icon="person-outline"
                 label="Driver ID"
                 value={driverId}
+                last
               />
             </>
           )}
         </View>
 
-        {/* ================================================= */}
         {/* OTP */}
-        {/* ================================================= */}
-
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>
-            Ride OTP
-          </Text>
+          <SectionHeading
+            icon="shield-checkmark-outline"
+            title="Ride verification"
+            subtitle="Keep this code secure"
+          />
 
-          <View style={styles.otpContainer}>
-            <Icon
-              name="shield-checkmark-outline"
-              size={28}
-              color="#2563EB"
-            />
+          <View style={styles.otpPanel}>
+            <View style={styles.otpIconWrap}>
+              <Icon
+                name="keypad-outline"
+                size={23}
+                color={COLORS.primary}
+              />
+            </View>
 
-            <View style={styles.otpContent}>
-              <Text style={styles.otpLabel}>
-                OTP
-              </Text>
-
-              <Text style={styles.otpValue}>
+            <View style={styles.otpTextWrap}>
+              <Text style={styles.otpLabel}>YOUR RIDE OTP</Text>
+              <Text selectable style={styles.otpValue}>
                 {otp || 'N/A'}
               </Text>
             </View>
+
+            <Icon
+              name="lock-closed-outline"
+              size={19}
+              color={COLORS.muted}
+            />
           </View>
 
-          <Text style={styles.otpDescription}>
-            This is the OTP associated with this ride.
-          </Text>
+          <View style={styles.otpNoteRow}>
+            <Icon
+              name="information-circle-outline"
+              size={17}
+              color={COLORS.secondaryText}
+            />
+
+            <Text style={styles.otpDescription}>
+              Share this code with your driver only when required to verify
+              your ride.
+            </Text>
+          </View>
         </View>
 
-        <View style={styles.bottomSpace} />
+        {/* Ride information */}
+        <View style={styles.card}>
+          <SectionHeading
+            icon="receipt-outline"
+            title="Ride information"
+            subtitle="Reference details"
+          />
 
+          <InfoRow
+            icon="calendar-outline"
+            label="Ride date"
+            value={formatDate(createdAt)}
+          />
+
+          <InfoRow
+            icon="time-outline"
+            label="Ride time"
+            value={formatTime(createdAt)}
+          />
+
+          <InfoRow
+            icon="document-text-outline"
+            label="Ride ID"
+            value={ride?._id || 'N/A'}
+            last
+          />
+        </View>
+
+        <View style={styles.footerNote}>
+          <Icon
+            name="checkmark-circle-outline"
+            size={16}
+            color={COLORS.green}
+          />
+          <Text style={styles.footerNoteText}>
+            Ride details at a glance
+          </Text>
+        </View>
       </ScrollView>
     </View>
   );
 };
 
-// =====================================================
-// STYLES
-// =====================================================
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: COLORS.background,
   },
-
-  scrollContent: {
-    paddingHorizontal: 20,
-    paddingBottom: 30,
-  },
-
-  // ===================================================
-  // HEADER
-  // ===================================================
-
   header: {
-    height: 70,
-    paddingHorizontal: 20,
+    minHeight: 76,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    backgroundColor: COLORS.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: COLORS.border,
   },
-
   backButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 44,
+    height: 44,
+    borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: COLORS.background,
   },
-
-  headerTitle: {
+  headerTitleWrap: {
     flex: 1,
-    textAlign: 'center',
-    fontSize: 21,
-    fontWeight: '700',
-    color: '#111827',
+    marginLeft: 13,
   },
-
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    letterSpacing: -0.4,
+    color: COLORS.text,
+  },
+  headerSubtitle: {
+    fontSize: 12,
+    color: COLORS.secondaryText,
+    marginTop: 3,
+  },
   headerRight: {
     width: 42,
-  },
-
-  // ===================================================
-  // STATUS
-  // ===================================================
-
-  statusCard: {
-    marginTop: 20,
-    padding: 18,
+    height: 42,
     borderRadius: 14,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 10,
+  },
+  scrollContent: {
+    paddingHorizontal: 16,
+    paddingTop: 18,
+    paddingBottom: 32,
+  },
+  heroCard: {
+    backgroundColor: COLORS.surface,
+    borderRadius: 22,
+    padding: 18,
+    marginBottom: 14,
+    shadowColor: '#000000',
+    shadowOpacity: 0.08,
+    shadowRadius: 14,
+    shadowOffset: {width: 0, height: 5},
+    elevation: 2,
+  },
+  heroTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-
-    elevation: 2,
-
-    shadowColor: '#000',
-    shadowOpacity: 0.05,
-    shadowRadius: 5,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
   },
-
-  statusLabel: {
-    fontSize: 13,
-    color: '#6B7280',
+  heroIconWrap: {
+    width: 48,
+    height: 48,
+    borderRadius: 16,
+    backgroundColor: COLORS.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+    borderWidth: 1,
+    borderColor: COLORS.primary,
+  },
+  heroTitleWrap: {
+    flex: 1,
+  },
+  eyebrow: {
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 1.1,
+    color: COLORS.secondaryText,
     marginBottom: 5,
   },
-
   statusText: {
-    fontSize: 20,
-    fontWeight: '700',
+    fontSize: 19,
+    fontWeight: '800',
   },
-
-  statusDot: {
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-  },
-
-  // ===================================================
-  // CARD
-  // ===================================================
-
-  card: {
-    marginTop: 16,
-    padding: 18,
-    borderRadius: 14,
-    backgroundColor: '#FFFFFF',
-
-    elevation: 2,
-
-    shadowColor: '#000',
-    shadowOpacity: 0.05,
-    shadowRadius: 5,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-  },
-
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#111827',
-    marginBottom: 16,
-  },
-
-  // ===================================================
-  // INFO ROW
-  // ===================================================
-
-  infoRow: {
+  statusPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 15,
-  },
-
-  infoIconContainer: {
-    width: 40,
-    height: 40,
+    borderWidth: 1,
     borderRadius: 20,
-    backgroundColor: '#EFF6FF',
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    marginLeft: 6,
+  },
+  statusDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    marginRight: 6,
+  },
+  statusPillText: {
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  heroDivider: {
+    height: 1,
+    backgroundColor: COLORS.border,
+    marginVertical: 16,
+  },
+  heroMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 10,
+  },
+  heroMetaItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  heroMetaText: {
+    fontSize: 12,
+    color: COLORS.secondaryText,
+    fontWeight: '600',
+  },
+  metaDot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: COLORS.muted,
+  },
+  card: {
+    backgroundColor: COLORS.surface,
+    borderRadius: 22,
+    padding: 18,
+    marginBottom: 14,
+    shadowColor: '#000000',
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    shadowOffset: {width: 0, height: 4},
+    elevation: 2,
+  },
+  sectionHeading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 19,
+  },
+  sectionHeadingIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    backgroundColor: COLORS.primarySoft,
+    borderWidth: 1,
+    borderColor: COLORS.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
   },
-
-  infoContent: {
+  sectionHeadingText: {
     flex: 1,
   },
-
-  infoLabel: {
-    fontSize: 12,
-    color: '#6B7280',
-    marginBottom: 3,
-  },
-
-  infoValue: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#111827',
-  },
-
-  // ===================================================
-  // LOCATIONS
-  // ===================================================
-
-  locationContainer: {
-    flexDirection: 'row',
-    marginBottom: 18,
-  },
-
-  locationIconColumn: {
-    width: 32,
-    alignItems: 'center',
-  },
-
-  pickupIcon: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: '#16A34A',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  destinationIcon: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: '#DC2626',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  verticalLine: {
-    width: 2,
-    height: 30,
-    backgroundColor: '#D1D5DB',
-    marginTop: 2,
-  },
-
-  locationContent: {
-    flex: 1,
-    marginLeft: 12,
-  },
-
-  locationLabel: {
-    fontSize: 12,
-    color: '#6B7280',
-    marginBottom: 4,
-  },
-
-  locationText: {
-    fontSize: 14,
-    color: '#111827',
-    lineHeight: 20,
-  },
-
-  // ===================================================
-  // FARE
-  // ===================================================
-
-  fareMainRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-
-  fareLabel: {
-    fontSize: 15,
-    color: '#6B7280',
-  },
-
-  fareAmount: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: '#2563EB',
-  },
-
-  divider: {
-    height: 1,
-    backgroundColor: '#E5E7EB',
-    marginVertical: 15,
-  },
-
-  fareRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-
-  smallLabel: {
-    fontSize: 12,
-    color: '#6B7280',
-    marginBottom: 4,
-  },
-
-  smallValue: {
+  sectionTitle: {
     fontSize: 16,
-    fontWeight: '700',
-    color: '#111827',
+    fontWeight: '800',
+    color: COLORS.text,
+    letterSpacing: -0.2,
   },
-
-  // ===================================================
-  // DRIVER
-  // ===================================================
-
+  sectionSubtitle: {
+    fontSize: 12,
+    color: COLORS.secondaryText,
+    marginTop: 4,
+  },
+  routeRow: {
+    flexDirection: 'row',
+  },
+  routeRail: {
+    width: 28,
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  pickupDot: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: COLORS.green,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.surface,
+  },
+  pickupDotInner: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: COLORS.green,
+  },
+  routeLine: {
+    width: 2,
+    height: 42,
+    backgroundColor: COLORS.primary,
+    marginVertical: 3,
+  },
+  destinationDot: {
+    width: 22,
+    height: 22,
+    borderRadius: 8,
+    backgroundColor: COLORS.red,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  routeContent: {
+    flex: 1,
+  },
+  routePoint: {
+    minHeight: 64,
+    paddingBottom: 15,
+  },
+  routePointDestination: {
+    paddingTop: 3,
+  },
+  routeLabel: {
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.8,
+    color: COLORS.secondaryText,
+    marginBottom: 7,
+  },
+  routeValue: {
+    fontSize: 14,
+    lineHeight: 21,
+    color: COLORS.text,
+    fontWeight: '600',
+  },
+  fareCard: {
+    backgroundColor: COLORS.surface,
+    borderRadius: 22,
+    padding: 19,
+    marginBottom: 14,
+    borderWidth: 1,
+    borderColor: COLORS.primary,
+    shadowColor: '#000000',
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    shadowOffset: {width: 0, height: 4},
+    elevation: 2,
+  },
+  fareCardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingBottom: 18,
+  },
+  fareEyebrow: {
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 1,
+    color: COLORS.secondaryText,
+    marginBottom: 7,
+  },
+  fareAmount: {
+    fontSize: 30,
+    fontWeight: '900',
+    letterSpacing: -0.7,
+    color: COLORS.primaryDark,
+  },
+  fareIconWrap: {
+    width: 50,
+    height: 50,
+    borderRadius: 17,
+    backgroundColor: COLORS.primarySoft,
+    borderWidth: 1,
+    borderColor: COLORS.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  fareStats: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderTopWidth: 1,
+    borderTopColor: COLORS.border,
+    paddingTop: 16,
+  },
+  fareStat: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  statIconWrap: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: COLORS.background,
+    borderWidth: 1,
+    borderColor: COLORS.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 10,
+  },
+  statLabel: {
+    fontSize: 11,
+    color: COLORS.secondaryText,
+    marginBottom: 4,
+  },
+  statValue: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: COLORS.text,
+  },
+  statSeparator: {
+    width: 1,
+    height: 34,
+    backgroundColor: COLORS.border,
+    marginHorizontal: 12,
+  },
   driverHeader: {
     flexDirection: 'row',
     alignItems: 'center',
   },
-
   driverAvatarContainer: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+    width: 66,
+    height: 66,
+    borderRadius: 22,
     overflow: 'hidden',
-    backgroundColor: '#EFF6FF',
+    backgroundColor: COLORS.primarySoft,
+    borderWidth: 1,
+    borderColor: COLORS.primary,
     marginRight: 14,
   },
-
   driverAvatarImage: {
     width: '100%',
     height: '100%',
   },
-
   driverAvatarFallback: {
-    width: '100%',
-    height: '100%',
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#EFF6FF',
+    backgroundColor: COLORS.primarySoft,
   },
-
   driverTitleContainer: {
     flex: 1,
   },
-
   driverTitle: {
-    fontSize: 19,
-    fontWeight: '700',
-    color: '#111827',
+    fontSize: 18,
+    fontWeight: '800',
+    color: COLORS.text,
     textTransform: 'capitalize',
   },
-
-  driverSubtitle: {
-    fontSize: 13,
-    color: '#6B7280',
-    marginTop: 4,
+  driverRoleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 7,
+    gap: 5,
   },
-
+  driverSubtitle: {
+    fontSize: 12,
+    color: COLORS.secondaryText,
+    fontWeight: '600',
+  },
+  sectionDivider: {
+    height: 1,
+    backgroundColor: COLORS.border,
+    marginVertical: 17,
+  },
+  infoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  infoRowLast: {
+    marginBottom: 0,
+  },
+  infoIconContainer: {
+    width: 38,
+    height: 38,
+    borderRadius: 13,
+    backgroundColor: COLORS.primarySoft,
+    borderWidth: 1,
+    borderColor: COLORS.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  infoContent: {
+    flex: 1,
+  },
+  infoLabel: {
+    fontSize: 11,
+    color: COLORS.secondaryText,
+    marginBottom: 4,
+    fontWeight: '500',
+  },
+  infoValue: {
+    fontSize: 13,
+    lineHeight: 19,
+    fontWeight: '700',
+    color: COLORS.text,
+  },
   driverLoading: {
-    minHeight: 70,
+    minHeight: 80,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
   },
-
   loadingText: {
     marginLeft: 10,
-    fontSize: 14,
-    color: '#6B7280',
+    fontSize: 13,
+    color: COLORS.secondaryText,
   },
-
-  // ===================================================
-  // OTP
-  // ===================================================
-
-  otpContainer: {
+  otpPanel: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 16,
-    borderRadius: 12,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: COLORS.surface,
+    borderRadius: 17,
+    padding: 15,
+    borderWidth: 1,
+    borderColor: COLORS.primary,
   },
-
-  otpContent: {
-    marginLeft: 14,
+  otpIconWrap: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
   },
-
+  otpTextWrap: {
+    flex: 1,
+  },
   otpLabel: {
-    fontSize: 12,
-    color: '#6B7280',
-    marginBottom: 3,
-  },
-
-  otpValue: {
-    fontSize: 28,
+    fontSize: 10,
     fontWeight: '800',
+    letterSpacing: 0.8,
+    color: COLORS.secondaryText,
+    marginBottom: 5,
+  },
+  otpValue: {
+    fontSize: 25,
+    fontWeight: '900',
     letterSpacing: 5,
-    color: '#111827',
+    color: COLORS.text,
   },
-
+  otpNoteRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginTop: 13,
+    gap: 8,
+  },
   otpDescription: {
-    marginTop: 12,
+    flex: 1,
     fontSize: 12,
-    color: '#6B7280',
     lineHeight: 18,
+    color: COLORS.secondaryText,
   },
-
-  // ===================================================
-  // EMPTY
-  // ===================================================
-
+  footerNote: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+    paddingVertical: 5,
+  },
+  footerNoteText: {
+    fontSize: 12,
+    color: COLORS.secondaryText,
+    fontWeight: '600',
+  },
   emptyContainer: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 30,
   },
-
-  emptyTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#111827',
-    marginTop: 15,
+  emptyIconWrap: {
+    width: 76,
+    height: 76,
+    borderRadius: 25,
+    backgroundColor: COLORS.primarySoft,
+    borderWidth: 1,
+    borderColor: COLORS.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 18,
   },
-
+  emptyTitle: {
+    fontSize: 21,
+    fontWeight: '800',
+    color: COLORS.text,
+  },
   emptyText: {
     fontSize: 14,
-    color: '#6B7280',
-    marginTop: 8,
+    lineHeight: 21,
+    color: COLORS.secondaryText,
+    marginTop: 9,
     textAlign: 'center',
   },
-
-  bottomSpace: {
-    height: 30,
+  primaryButton: {
+    backgroundColor: COLORS.primary,
+    borderRadius: 14,
+    paddingHorizontal: 28,
+    paddingVertical: 13,
+    marginTop: 22,
+  },
+  primaryButtonText: {
+    color: COLORS.surface,
+    fontSize: 14,
+    fontWeight: '800',
   },
 });
 

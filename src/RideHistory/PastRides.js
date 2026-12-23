@@ -15,26 +15,21 @@ import {
 } from 'react-native';
 
 import Icon from 'react-native-vector-icons/Ionicons';
-
 import { useFocusEffect } from '@react-navigation/native';
 
 import { ThemeContext } from '../Theme/ThemeContext';
 import { getUserRideHistory } from '../api/rideApi';
 
-
 const PastRides = ({ navigation }) => {
   // =====================================================
-  // ALL HOOKS MUST STAY AT THE TOP
+  // HOOKS
   // =====================================================
 
   const { theme } = useContext(ThemeContext);
 
   const [rides, setRides] = useState([]);
-
   const [loading, setLoading] = useState(true);
-
   const [refreshing, setRefreshing] = useState(false);
-
 
   // =====================================================
   // LOAD PAST RIDES
@@ -56,46 +51,24 @@ const PastRides = ({ navigation }) => {
         JSON.stringify(response, null, 2)
       );
 
-      /*
-       * Expected backend response:
-       *
-       * {
-       *   success: true,
-       *   data: {
-       *     rides: [],
-       *     pagination: {}
-       *   }
-       * }
-       *
-       * Therefore:
-       * response.data.rides
-       */
+      const rideData = response?.data?.rides || [];
 
-      const rideData =
-        response?.data?.rides || [];
-
-      console.log(
-        'PAST RIDES COUNT:',
-        rideData.length
-      );
+      console.log('PAST RIDES COUNT:', rideData.length);
 
       setRides(rideData);
-
     } catch (error) {
       console.log(
         'PAST RIDES ERROR:',
         error?.response?.data ||
-        error?.message ||
-        error
+          error?.message ||
+          error
       );
 
       setRides([]);
-
     } finally {
       setLoading(false);
     }
   }, []);
-
 
   // =====================================================
   // LOAD WHEN SCREEN COMES INTO FOCUS
@@ -107,7 +80,6 @@ const PastRides = ({ navigation }) => {
     }, [loadPastRides])
   );
 
-
   // =====================================================
   // PULL TO REFRESH
   // =====================================================
@@ -115,26 +87,22 @@ const PastRides = ({ navigation }) => {
   const onRefresh = async () => {
     try {
       setRefreshing(true);
-
       await loadPastRides();
-
     } catch (error) {
       console.log(
         'REFRESH ERROR:',
         error?.message || error
       );
-
     } finally {
       setRefreshing(false);
     }
   };
 
-
   // =====================================================
   // FORMAT DATE
   // =====================================================
 
-  const formatDate = (date) => {
+  const formatDate = date => {
     if (!date) {
       return 'N/A';
     }
@@ -146,12 +114,11 @@ const PastRides = ({ navigation }) => {
     }
   };
 
-
   // =====================================================
   // FORMAT TIME
   // =====================================================
 
-  const formatTime = (date) => {
+  const formatTime = date => {
     if (!date) {
       return 'N/A';
     }
@@ -166,12 +133,11 @@ const PastRides = ({ navigation }) => {
     }
   };
 
-
   // =====================================================
   // FORMAT STATUS
   // =====================================================
 
-  const getStatusText = (status) => {
+  const getStatusText = status => {
     if (!status) {
       return 'Unknown';
     }
@@ -182,12 +148,11 @@ const PastRides = ({ navigation }) => {
     );
   };
 
-
   // =====================================================
-  // GET STATUS COLOR
+  // STATUS COLOR
   // =====================================================
 
-  const getStatusColor = (status) => {
+  const getStatusColor = status => {
     if (status === 'completed') {
       return '#16A34A';
     }
@@ -199,12 +164,11 @@ const PastRides = ({ navigation }) => {
     return theme.primary;
   };
 
-
   // =====================================================
-  // GET LOCATION TEXT
+  // LOCATION TEXT
   // =====================================================
 
-  const getPickupText = (ride) => {
+  const getPickupText = ride => {
     if (ride?.pickup?.address) {
       return ride.pickup.address;
     }
@@ -219,8 +183,7 @@ const PastRides = ({ navigation }) => {
     return 'Pickup location unavailable';
   };
 
-
-  const getDropoffText = (ride) => {
+  const getDropoffText = ride => {
     if (ride?.dropoff?.address) {
       return ride.dropoff.address;
     }
@@ -235,52 +198,33 @@ const PastRides = ({ navigation }) => {
     return 'Destination unavailable';
   };
 
-
   // =====================================================
   // RIDE CARD
   // =====================================================
 
   const renderRide = ({ item }) => {
-    const statusColor = getStatusColor(
-      item?.status
-    );
+    const statusColor = getStatusColor(item?.status);
 
     return (
       <TouchableOpacity
         style={[
-          styles.item,
+          styles.rideCard,
           {
-            borderColor: theme.primary,
-            backgroundColor: theme.background,
+            backgroundColor:
+              theme.card || theme.background,
           },
         ]}
-        activeOpacity={0.8}
+        activeOpacity={0.88}
         onPress={() => {
           navigation.navigate('RideDetails', {
             ride: item,
           });
         }}
       >
+        {/* CARD HEADER */}
 
-        {/* LEFT SIDE */}
-
-        <View style={styles.rideInfo}>
-
-          {/* STATUS */}
-
-          <View style={styles.statusRow}>
-
-            <Text
-              style={[
-                styles.itemText,
-                {
-                  color: theme.text,
-                },
-              ]}
-            >
-              {getStatusText(item?.status)}
-            </Text>
-
+        <View style={styles.cardHeader}>
+          <View style={styles.statusContainer}>
             <View
               style={[
                 styles.statusDot,
@@ -290,46 +234,103 @@ const PastRides = ({ navigation }) => {
               ]}
             />
 
+            <Text
+              style={[
+                styles.statusText,
+                {
+                  color: statusColor,
+                },
+              ]}
+            >
+              {getStatusText(item?.status)}
+            </Text>
           </View>
 
+          <View style={styles.dateContainer}>
+            <Icon
+              name="calendar-outline"
+              size={14}
+              color={
+                theme.secondaryText ||
+                '#777777'
+              }
+            />
 
-          {/* DATE */}
+            <Text
+              style={[
+                styles.dateText,
+                {
+                  color:
+                    theme.secondaryText ||
+                    '#777777',
+                },
+              ]}
+            >
+              {formatDate(item?.createdAt)}
+            </Text>
+          </View>
+        </View>
+
+        {/* TIME */}
+
+        <View style={styles.timeRow}>
+          <Icon
+            name="time-outline"
+            size={14}
+            color={
+              theme.secondaryText ||
+              '#777777'
+            }
+          />
 
           <Text
             style={[
-              styles.dateText,
+              styles.timeText,
               {
-                color: theme.text,
+                color:
+                  theme.secondaryText ||
+                  '#777777',
               },
             ]}
           >
-            {formatDate(item?.createdAt)}
-            {' • '}
             {formatTime(item?.createdAt)}
           </Text>
+        </View>
 
+        {/* ROUTE */}
 
+        <View style={styles.routeContainer}>
           {/* PICKUP */}
 
           <View style={styles.locationRow}>
-
-            <Icon
-              name="location"
-              size={16}
-              color={theme.primary}
-            />
+            <View
+              style={[
+                styles.locationIcon,
+                {
+                  backgroundColor:
+                    `${theme.primary}15`,
+                },
+              ]}
+            >
+              <Icon
+                name="location"
+                size={16}
+                color={theme.primary}
+              />
+            </View>
 
             <View style={styles.locationContent}>
-
               <Text
                 style={[
                   styles.locationLabel,
                   {
-                    color: theme.text,
+                    color:
+                      theme.secondaryText ||
+                      '#777777',
                   },
                 ]}
               >
-                Pickup
+                PICKUP
               </Text>
 
               <Text
@@ -343,33 +344,52 @@ const PastRides = ({ navigation }) => {
               >
                 {getPickupText(item)}
               </Text>
-
             </View>
-
           </View>
 
+          {/* CONNECTOR */}
 
-          {/* DROPOFF */}
+          <View
+            style={[
+              styles.routeLine,
+              {
+                backgroundColor:
+                  `${theme.primary}35`,
+              },
+            ]}
+          />
+
+          {/* DESTINATION */}
 
           <View style={styles.locationRow}>
-
-            <Icon
-              name="flag"
-              size={16}
-              color={theme.primary}
-            />
+            <View
+              style={[
+                styles.locationIcon,
+                {
+                  backgroundColor:
+                    `${theme.primary}15`,
+                },
+              ]}
+            >
+              <Icon
+                name="flag"
+                size={16}
+                color={theme.primary}
+              />
+            </View>
 
             <View style={styles.locationContent}>
-
               <Text
                 style={[
                   styles.locationLabel,
                   {
-                    color: theme.text,
+                    color:
+                      theme.secondaryText ||
+                      '#777777',
                   },
                 ]}
               >
-                Destination
+                DESTINATION
               </Text>
 
               <Text
@@ -383,15 +403,38 @@ const PastRides = ({ navigation }) => {
               >
                 {getDropoffText(item)}
               </Text>
-
             </View>
-
           </View>
+        </View>
 
+        {/* DIVIDER */}
 
-          {/* FARE / DISTANCE */}
+        <View
+          style={[
+            styles.divider,
+            {
+              backgroundColor:
+                `${theme.text}12`,
+            },
+          ]}
+        />
 
-          <View style={styles.bottomRow}>
+        {/* FOOTER */}
+
+        <View style={styles.cardFooter}>
+          <View>
+            <Text
+              style={[
+                styles.footerLabel,
+                {
+                  color:
+                    theme.secondaryText ||
+                    '#777777',
+                },
+              ]}
+            >
+              FARE
+            </Text>
 
             <Text
               style={[
@@ -401,38 +444,63 @@ const PastRides = ({ navigation }) => {
                 },
               ]}
             >
-              Fare: ₹
-              {item?.fare?.amount ?? 0}
+              ₹{item?.fare?.amount ?? 0}
             </Text>
-
-            <Text
-              style={[
-                styles.distanceText,
-                {
-                  color: theme.text,
-                },
-              ]}
-            >
-              {item?.fare?.distance ?? 0} km
-            </Text>
-
           </View>
 
+          <View style={styles.distanceContainer}>
+            <Icon
+              name="speedometer-outline"
+              size={17}
+              color={theme.primary}
+            />
+
+            <View>
+              <Text
+                style={[
+                  styles.footerLabel,
+                  {
+                    color:
+                      theme.secondaryText ||
+                      '#777777',
+                  },
+                ]}
+              >
+                DISTANCE
+              </Text>
+
+              <Text
+                style={[
+                  styles.distanceText,
+                  {
+                    color: theme.text,
+                  },
+                ]}
+              >
+                {item?.fare?.distance ?? 0} km
+              </Text>
+            </View>
+          </View>
+
+          <View
+            style={[
+              styles.arrowButton,
+              {
+                backgroundColor:
+                  `${theme.primary}12`,
+              },
+            ]}
+          >
+            <Icon
+              name="chevron-forward"
+              size={20}
+              color={theme.primary}
+            />
+          </View>
         </View>
-
-
-        {/* RIGHT ARROW */}
-
-        <Icon
-          name="chevron-forward-outline"
-          size={24}
-          color={theme.primary}
-        />
-
       </TouchableOpacity>
     );
   };
-
 
   // =====================================================
   // MAIN UI
@@ -447,52 +515,70 @@ const PastRides = ({ navigation }) => {
         },
       ]}
     >
+      {/* HEADER */}
 
-      {/* ================= HEADER ================= */}
-
-      <TouchableOpacity
-        style={styles.header}
-        onPress={() => {
-          navigation.navigate('Activity');
-        }}
-      >
-
-        <Icon
-          name="close"
-          size={28}
-          color={theme.primary}
-          style={[
-            styles.closeIcon,
-            {
-              borderColor: theme.primary,
-            },
-          ]}
-        />
-
-        <Text
-          style={[
-            styles.headerText,
-            {
-              color: theme.primary,
-            },
-          ]}
+      <View style={styles.header}>
+        <TouchableOpacity
+          style={styles.backButton}
+          activeOpacity={0.7}
+          onPress={() => {
+           navigation.goBack();
+          }}
         >
-          Past Rides
-        </Text>
+          <Icon
+            name="arrow-back"
+            size={23}
+            color={theme.text}
+          />
+        </TouchableOpacity>
 
-      </TouchableOpacity>
+        <View style={styles.headerTitleContainer}>
+          <Text
+            style={[
+              styles.headerTitle,
+              {
+                color: theme.text,
+              },
+            ]}
+          >
+            Past Rides
+          </Text>
 
+          <Text
+            style={[
+              styles.headerSubtitle,
+              {
+                color:
+                  theme.secondaryText ||
+                  '#777777',
+              },
+            ]}
+          >
+            Your ride history
+          </Text>
+        </View>
 
-      {/* ================= LOADING ================= */}
+        <View style={styles.headerSpacer} />
+      </View>
+
+      {/* CONTENT */}
 
       {loading && rides.length === 0 ? (
-
         <View style={styles.center}>
-
-          <ActivityIndicator
-            size="large"
-            color={theme.primary}
-          />
+          <View
+            style={[
+              styles.loadingIcon,
+              {
+                backgroundColor:
+                  `${theme.primary}12`,
+              },
+            ]}
+          >
+            <ActivityIndicator
+              size="large"
+              color={theme.primary}
+            />
+          </View>
 
           <Text
             style={[
@@ -502,19 +588,25 @@ const PastRides = ({ navigation }) => {
               },
             ]}
           >
-            Loading past rides...
+            Loading your rides...
           </Text>
 
+          <Text
+            style={[
+              styles.loadingSubText,
+              {
+                color:
+                  theme.secondaryText ||
+                  '#777777',
+              },
+            ]}
+          >
+            Please wait a moment
+          </Text>
         </View>
-
       ) : (
-
-        /* ================= RIDE LIST ================= */
-
         <FlatList
-
           data={rides}
-
           keyExtractor={(item, index) => {
             if (item?._id) {
               return item._id.toString();
@@ -522,11 +614,8 @@ const PastRides = ({ navigation }) => {
 
             return index.toString();
           }}
-
           renderItem={renderRide}
-
           showsVerticalScrollIndicator={false}
-
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -534,22 +623,84 @@ const PastRides = ({ navigation }) => {
               tintColor={theme.primary}
             />
           }
-
           contentContainerStyle={
             rides.length === 0
               ? styles.emptyContainer
               : styles.listContainer
           }
+          ListHeaderComponent={
+            rides.length > 0 ? (
+              <View style={styles.listHeader}>
+                <View>
+                  <Text
+                    style={[
+                      styles.sectionTitle,
+                      {
+                        color: theme.text,
+                      },
+                    ]}
+                  >
+                    Recent rides
+                  </Text>
 
+                  <Text
+                    style={[
+                      styles.sectionSubtitle,
+                      {
+                        color:
+                          theme.secondaryText ||
+                          '#777777',
+                      },
+                    ]}
+                  >
+                    {rides.length} ride
+                    {rides.length !== 1
+                      ? 's'
+                      : ''}{' '}
+                    found
+                  </Text>
+                </View>
+
+                <View
+                  style={[
+                    styles.countBadge,
+                    {
+                      backgroundColor:
+                        `${theme.primary}15`,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.countText,
+                      {
+                        color: theme.primary,
+                      },
+                    ]}
+                  >
+                    {rides.length}
+                  </Text>
+                </View>
+              </View>
+            ) : null
+          }
           ListEmptyComponent={
-
             <View style={styles.emptyView}>
-
-              <Icon
-                name="car-outline"
-                size={60}
-                color={theme.primary}
-              />
+              <View
+                style={[
+                  styles.emptyIconContainer,
+                  {
+                    backgroundColor:
+                      `${theme.primary}12`,
+                  },
+                ]}
+              >
+                <Icon
+                  name="car-outline"
+                  size={48}
+                  color={theme.primary}
+                />
+              </View>
 
               <Text
                 style={[
@@ -566,87 +717,180 @@ const PastRides = ({ navigation }) => {
                 style={[
                   styles.emptyText,
                   {
-                    color: theme.text,
+                    color:
+                      theme.secondaryText ||
+                      '#777777',
                   },
                 ]}
               >
-                Your completed and cancelled rides
-                will appear here.
+                Your completed and cancelled
+                rides will appear here.
               </Text>
 
+              <TouchableOpacity
+                style={[
+                  styles.emptyButton,
+                  {
+                    backgroundColor:
+                      theme.primary,
+                  },
+                ]}
+                activeOpacity={0.85}
+                onPress={() => {
+                 navigation.goBack();
+                }}
+              >
+                <Text
+                  style={[
+                    styles.emptyButtonText,
+                    {
+                      color:
+                        theme.buttonText ||
+                        '#FFFFFF',
+                    },
+                  ]}
+                >
+                  Back to Activity
+                </Text>
+
+                <Icon
+                  name="arrow-forward"
+                  size={18}
+                  color={
+                    theme.buttonText ||
+                    '#FFFFFF'
+                  }
+                />
+              </TouchableOpacity>
             </View>
-
           }
-
         />
-
       )}
-
     </View>
   );
 };
-
 
 // =====================================================
 // STYLES
 // =====================================================
 
 const styles = StyleSheet.create({
-
   container: {
     flex: 1,
-    paddingVertical: 40,
-    paddingHorizontal: 20,
+    paddingTop: 22,
   },
+
+  // =====================================================
+  // HEADER
+  // =====================================================
 
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 30,
+    paddingHorizontal: 20,
+    marginBottom: 18,
   },
 
-  closeIcon: {
-    borderWidth: 2,
-    padding: 4,
+  backButton: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+
+    // No gray border / shadow
+    borderWidth: 0,
+    backgroundColor: 'transparent',
+    elevation: 0,
+    shadowColor: 'transparent',
+    shadowOpacity: 0,
+    shadowRadius: 0,
   },
 
-  headerText: {
+  headerTitleContainer: {
     flex: 1,
-    textAlign: 'center',
-    fontSize: 22,
-    fontWeight: '700',
-    marginRight: 32,
+    alignItems: 'center',
   },
+
+  headerTitle: {
+    fontSize: 22,
+    fontWeight: '800',
+  },
+
+  headerSubtitle: {
+    fontSize: 12,
+    marginTop: 3,
+  },
+
+  headerSpacer: {
+    width: 42,
+  },
+
+  // =====================================================
+  // LIST
+  // =====================================================
 
   listContainer: {
-    paddingBottom: 20,
+    paddingHorizontal: 20,
+    paddingBottom: 30,
   },
 
-  emptyContainer: {
-    flexGrow: 1,
-    justifyContent: 'center',
-  },
-
-  item: {
+  listHeader: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-
-    paddingVertical: 15,
-    paddingHorizontal: 12,
-
-    borderWidth: 2,
-    borderRadius: 10,
-
-    marginBottom: 20,
+    justifyContent: 'space-between',
+    marginBottom: 14,
   },
 
-  rideInfo: {
-    flex: 1,
-    paddingRight: 10,
+  sectionTitle: {
+    fontSize: 17,
+    fontWeight: '800',
   },
 
-  statusRow: {
+  sectionSubtitle: {
+    fontSize: 12,
+    marginTop: 3,
+  },
+
+  countBadge: {
+    minWidth: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 10,
+  },
+
+  countText: {
+    fontSize: 13,
+    fontWeight: '800',
+  },
+
+  // =====================================================
+  // RIDE CARD
+  // =====================================================
+
+ rideCard: {
+  padding: 17,
+  marginBottom: 14,
+
+  shadowColor: '#000',
+  shadowOffset: {
+    width: 0,
+    height: 2,
+  },
+  shadowOpacity: 0.04,
+  shadowRadius: 5,
+  elevation: 2,
+},
+
+  cardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+
+  statusContainer: {
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -655,88 +899,212 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    marginLeft: 8,
+    marginRight: 7,
   },
 
-  itemText: {
-    fontSize: 18,
-    fontWeight: '700',
-    marginBottom: 5,
+  statusText: {
+    fontSize: 13,
+    fontWeight: '800',
+  },
+
+  dateContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
   },
 
   dateText: {
-    fontSize: 13,
-    marginBottom: 12,
-    opacity: 0.7,
+    fontSize: 11.5,
+  },
+
+  timeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 7,
+    marginBottom: 16,
+    gap: 5,
+  },
+
+  timeText: {
+    fontSize: 11.5,
+  },
+
+  // =====================================================
+  // ROUTE
+  // =====================================================
+
+  routeContainer: {
+    paddingLeft: 2,
   },
 
   locationRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 8,
+  },
+
+  locationIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   locationContent: {
     flex: 1,
-    marginLeft: 7,
+    marginLeft: 11,
   },
 
   locationLabel: {
-    fontSize: 11,
-    opacity: 0.6,
-    marginBottom: 2,
+    fontSize: 9.5,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+    marginBottom: 3,
   },
 
   locationText: {
     fontSize: 13,
+    fontWeight: '500',
   },
 
-  bottomRow: {
+  routeLine: {
+    width: 1,
+    height: 18,
+    marginLeft: 16,
+    marginVertical: 3,
+  },
+
+  // =====================================================
+  // CARD FOOTER
+  // =====================================================
+
+  divider: {
+    height: 1,
+    marginTop: 17,
+    marginBottom: 14,
+  },
+
+  cardFooter: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 4,
+  },
+
+  footerLabel: {
+    fontSize: 9.5,
+    fontWeight: '700',
+    letterSpacing: 0.4,
+    marginBottom: 3,
   },
 
   fareText: {
-    fontSize: 15,
-    fontWeight: '700',
+    fontSize: 17,
+    fontWeight: '800',
+  },
+
+  distanceContainer: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginLeft: 30,
+    gap: 8,
   },
 
   distanceText: {
     fontSize: 13,
-    opacity: 0.7,
+    fontWeight: '600',
   },
+
+  arrowButton: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  // =====================================================
+  // LOADING
+  // =====================================================
 
   center: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 30,
+  },
+
+  loadingIcon: {
+    width: 72,
+    height: 72,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 18,
   },
 
   loadingText: {
-    marginTop: 10,
-    fontSize: 14,
+    fontSize: 15,
+    fontWeight: '700',
+  },
+
+  loadingSubText: {
+    fontSize: 12,
+    marginTop: 5,
+  },
+
+  // =====================================================
+  // EMPTY
+  // =====================================================
+
+  emptyContainer: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+    paddingBottom: 50,
   },
 
   emptyView: {
     alignItems: 'center',
-    paddingHorizontal: 20,
+  },
+
+  emptyIconContainer: {
+    width: 92,
+    height: 92,
+    borderRadius: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 20,
   },
 
   emptyTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    marginTop: 15,
+    fontSize: 21,
+    fontWeight: '800',
   },
 
   emptyText: {
-    fontSize: 14,
+    fontSize: 13,
+    lineHeight: 20,
     textAlign: 'center',
     marginTop: 8,
-    opacity: 0.7,
+    maxWidth: 280,
   },
 
+  emptyButton: {
+    minHeight: 48,
+    borderRadius: 14,
+    paddingHorizontal: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 22,
+    gap: 8,
+  },
+
+  emptyButtonText: {
+    fontSize: 13.5,
+    fontWeight: '800',
+  },
 });
 
 export default PastRides;
+

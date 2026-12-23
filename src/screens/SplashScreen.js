@@ -16,7 +16,7 @@ const SplashScreen = ({ navigation }) => {
     <View style={styles.container}>
       <StatusBar hidden />
       <Video
-        source={require('../assets/Welcome.mp4')}
+        source={require('../assets/Welcome (3).mp4')}
         style={styles.video}
         resizeMode="contain"
         muted

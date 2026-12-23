@@ -1,4 +1,5 @@
 import API from "./API";
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Calculate Fare
 export const calculateFare = async data => {

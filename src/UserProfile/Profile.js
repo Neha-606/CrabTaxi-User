@@ -9,6 +9,8 @@ import {
   Alert,
   Image,
   ScrollView,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -50,9 +52,12 @@ export default function Profile() {
     try {
       const res = await getRiderProfile();
 
-      // console.log('PROFILE RESPONSE:', res);
-
-      const userData = res?.data?.[0];
+      const raw = res?.data;
+      const userData = Array.isArray(raw)
+        ? raw[0]
+        : Array.isArray(raw?.data)
+        ? raw.data[0]
+        : raw?.data ?? raw;
 
       if (!userData) return;
 
@@ -95,10 +100,10 @@ export default function Profile() {
         setAvatar(null);
       }
     } catch (error) {
-      // console.log(
-      //   'FETCH PROFILE ERROR:',
-      //   error.response?.data || error.message,
-      // );
+      console.log(
+        'FETCH PROFILE ERROR:',
+        error.response?.data || error.message,
+      );
     }
   };
 
@@ -295,195 +300,256 @@ export default function Profile() {
     }
   };
 
-  return (
-    <ScrollView
-      style={[
-        styles.container,
-        {
-          backgroundColor: theme.background,
-        },
-      ]}
-    >
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: 25,
-        }}
-      >
-        {/* Back Button */}
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Icon name="arrow-back" size={28} color={theme.primary} />
-        </TouchableOpacity>
+  const renderGenderOption = (value, label, iconName) => {
+    const selected = gender === value;
 
-        {/* Title */}
+    return (
+      <TouchableOpacity
+        disabled={!isEditing}
+        activeOpacity={0.8}
+        style={[
+          styles.genderBtn,
+          {
+            borderColor: selected ? theme.primary : '#ddd',
+            borderWidth: selected ? 2 : 1,
+            backgroundColor: selected ? theme.primary : theme.background,
+          },
+        ]}
+        onPress={() => setGender(value)}
+      >
+        <Icon
+          name={iconName}
+          size={20}
+          color={selected ? theme.text : theme.primary}
+        />
+
         <Text
-          style={{
-            fontSize: 28,
-            fontWeight: '700',
-            color: theme.primary,
-          }}
+          style={[
+            styles.genderText,
+            {
+              color: theme.text,
+            },
+          ]}
         >
-          My Profile
+          {label}
         </Text>
 
-        {/* Edit Button */}
-        {profileCreated ? (
-          <TouchableOpacity onPress={() => setIsEditing(true)}>
-            <Icon name="create-outline" size={28} color={theme.primary} />
-          </TouchableOpacity>
-        ) : (
-          <View style={{ width: 28 }} />
-        )}
-      </View>
-      {/* IMAGE */}
-      <TouchableOpacity
-        style={styles.imageContainer}
-        disabled={!isEditing}
-        onPress={openImagePicker}
-      >
-        {avatar ? (
-          <Image source={{ uri: avatar.uri }} style={styles.avatar} />
-        ) : (
-          <View
-            style={[
-              styles.placeholder,
-              {
-                borderColor: theme.primary,
-              },
-            ]}
-          >
-            <Icon name="camera" size={40} color={theme.primary} />
-          </View>
-        )}
+        <Icon
+          name={selected ? 'radio-button-on' : 'radio-button-off'}
+          size={20}
+          color={selected ? theme.text : theme.primary}
+        />
       </TouchableOpacity>
+    );
+  };
 
-      <Text style={[styles.uploadText, { color: theme.text }]}>
-        Upload Profile Photo
-      </Text>
+  return (
+    <KeyboardAvoidingView
+      style={[styles.screen, { backgroundColor: theme.background }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        {/* HEADER */}
 
-      {/* NAME */}
-      <Text style={[styles.label, { color: theme.text }]}>Full Name</Text>
-
-      <TextInput
-        value={name}
-        editable={isEditing}
-        onChangeText={setName}
-        placeholder="Enter full name"
-        placeholderTextColor="#888"
-        style={[
-          styles.input,
-          {
-            borderColor: theme.primary,
-            color: theme.text,
-          },
-        ]}
-      />
-
-      {/* GENDER */}
-      <Text style={[styles.label, { color: theme.text }]}>Gender</Text>
-
-      <View style={styles.genderRow}>
-        <TouchableOpacity
-          disabled={!isEditing}
-          style={styles.genderBtn}
-          onPress={() => setGender('MALE')}
-        >
-          <Icon
-            name={gender === 'MALE' ? 'radio-button-on' : 'radio-button-off'}
-            size={22}
-            color={theme.primary}
-          />
-
-          <Text
-            style={{
-              color: theme.text,
-              marginLeft: 5,
-            }}
-          >
-            Male
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          disabled={!isEditing}
-          style={styles.genderBtn}
-          onPress={() => setGender('FEMALE')}
-        >
-          <Icon
-            name={gender === 'FEMALE' ? 'radio-button-on' : 'radio-button-off'}
-            size={22}
-            color={theme.primary}
-          />
-
-          <Text
-            style={{
-              color: theme.text,
-              marginLeft: 5,
-            }}
-          >
-            Female
-          </Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* PHONE */}
-      <Text style={[styles.label, { color: theme.text }]}>Phone Number</Text>
-
-      <TextInput
-        value={phone}
-        editable={isEditing}
-        onChangeText={setPhone}
-        keyboardType="phone-pad"
-        placeholder="Enter phone number"
-        placeholderTextColor="#888"
-        style={[
-          styles.input,
-          {
-            borderColor: theme.primary,
-            color: isEditing ? theme.text : '#999',
-          },
-        ]}
-      />
-
-      {/* EMAIL */}
-      <Text style={[styles.label, { color: theme.text }]}>Email</Text>
-
-      <TextInput
-        value={email}
-        editable={isEditing}
-        onChangeText={setEmail}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        placeholder="Enter email"
-        placeholderTextColor="#888"
-        style={[
-          styles.input,
-          {
-            borderColor: theme.primary,
-            color: isEditing ? theme.text : '#999',
-          },
-        ]}
-      />
-
-      {/* SAVE */}
-      {isEditing && (
-        <View style={styles.buttonRow}>
+        <View style={styles.header}>
           <TouchableOpacity
-            style={[
-              styles.saveBtn,
-              styles.rowButton,
-              {
-                backgroundColor: '#00bf63',
-              },
-            ]}
-            onPress={handleSave}
+            activeOpacity={0.7}
+            onPress={() => navigation.goBack()}
+            style={[styles.headerBtn, { borderColor: theme.primary }]}
           >
-            <Text style={styles.saveText}>Save</Text>
+            <Icon name="arrow-back" size={24} color={theme.primary} />
           </TouchableOpacity>
 
+          <Text style={[styles.headerTitle, { color: theme.primary }]}>
+            My Profile
+          </Text>
+
+          {profileCreated && !isEditing ? (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => setIsEditing(true)}
+              style={[styles.headerBtn, { borderColor: theme.primary }]}
+            >
+              <Icon name="create-outline" size={22} color={theme.primary} />
+            </TouchableOpacity>
+          ) : (
+            <View style={styles.headerBtnSpacer} />
+          )}
+        </View>
+
+        {/* AVATAR */}
+
+        <View style={styles.avatarSection}>
           <TouchableOpacity
+            activeOpacity={0.8}
+            style={styles.imageContainer}
+            disabled={!isEditing}
+            onPress={openImagePicker}
+          >
+            {avatar ? (
+              <Image
+                source={{ uri: avatar.uri }}
+                style={[styles.avatar, { borderColor: theme.primary }]}
+              />
+            ) : (
+              <View
+                style={[
+                  styles.placeholder,
+                  {
+                    borderColor: theme.primary,
+                  },
+                ]}
+              >
+                <Icon name="person" size={54} color={theme.primary} />
+              </View>
+            )}
+
+            {isEditing && (
+              <View
+                style={[
+                  styles.cameraBadge,
+                  {
+                    backgroundColor: theme.primary,
+                    borderColor: theme.background,
+                  },
+                ]}
+              >
+                <Icon name="camera" size={18} color={theme.text} />
+              </View>
+            )}
+          </TouchableOpacity>
+
+          {name ? (
+            <Text style={[styles.nameText, { color: theme.text }]}>{name}</Text>
+          ) : null}
+
+          <Text style={[styles.uploadText, { color: theme.text }]}>
+            {isEditing ? 'Tap the photo to change it' : 'Rider profile'}
+          </Text>
+        </View>
+
+        {/* NAME */}
+
+        <Text style={[styles.label, { color: theme.text }]}>Full Name</Text>
+
+        <View
+          style={[
+            styles.inputBox,
+            {
+              borderColor: theme.primary,
+              backgroundColor: theme.background,
+            },
+          ]}
+        >
+          <Icon name="person-outline" size={20} color={theme.primary} />
+
+          <TextInput
+            value={name}
+            editable={isEditing}
+            onChangeText={setName}
+            placeholder="Enter full name"
+            placeholderTextColor="#888"
+            style={[
+              styles.input,
+              {
+                color: theme.text,
+              },
+            ]}
+          />
+        </View>
+
+        {/* GENDER */}
+
+        <Text style={[styles.label, { color: theme.text }]}>Gender</Text>
+
+        <View style={styles.genderRow}>
+          {renderGenderOption('MALE', 'Male', 'male')}
+          {renderGenderOption('FEMALE', 'Female', 'female')}
+        </View>
+
+        {/* PHONE */}
+
+        <Text style={[styles.label, { color: theme.text }]}>Phone Number</Text>
+
+        <View
+          style={[
+            styles.inputBox,
+            {
+              borderColor: theme.primary,
+              backgroundColor: theme.background,
+            },
+          ]}
+        >
+          <Icon name="call-outline" size={20} color={theme.primary} />
+
+          <TextInput
+            value={phone}
+            editable={isEditing}
+            onChangeText={setPhone}
+            keyboardType="phone-pad"
+            placeholder="Enter phone number"
+            placeholderTextColor="#888"
+            style={[
+              styles.input,
+              {
+                color: isEditing ? theme.text : '#999',
+              },
+            ]}
+          />
+        </View>
+
+        {/* EMAIL */}
+
+        <Text style={[styles.label, { color: theme.text }]}>Email</Text>
+
+        <View
+          style={[
+            styles.inputBox,
+            {
+              borderColor: theme.primary,
+              backgroundColor: theme.background,
+            },
+          ]}
+        >
+          <Icon name="mail-outline" size={20} color={theme.primary} />
+
+          <TextInput
+            value={email}
+            editable={isEditing}
+            onChangeText={setEmail}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            placeholder="Enter email"
+            placeholderTextColor="#888"
+            style={[
+              styles.input,
+              {
+                color: isEditing ? theme.text : '#999',
+              },
+            ]}
+          />
+        </View>
+      </ScrollView>
+
+      {/* SAVE / CANCEL */}
+
+      {isEditing && (
+        <View
+          style={[
+            styles.footer,
+            {
+              backgroundColor: theme.background,
+              borderColor: '#ddd',
+            },
+          ]}
+        >
+          <TouchableOpacity
+            activeOpacity={0.85}
             style={[
               styles.saveBtn,
               styles.rowButton,
@@ -498,100 +564,199 @@ export default function Profile() {
           >
             <Text style={styles.saveText}>Cancel</Text>
           </TouchableOpacity>
+
+          <TouchableOpacity
+            activeOpacity={0.85}
+            style={[
+              styles.saveBtn,
+              styles.rowButton,
+              styles.saveMain,
+              {
+                backgroundColor: '#F97316',
+                opacity: loading ? 0.7 : 1,
+              },
+            ]}
+            onPress={handleSave}
+            disabled={loading}
+          >
+            <Text style={styles.saveText}>
+              {loading ? 'Saving...' : 'Save'}
+            </Text>
+          </TouchableOpacity>
         </View>
       )}
-    </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+  },
+
   container: {
     flex: 1,
+  },
+
+  scrollContent: {
     padding: 20,
+    paddingTop: 40,
+    paddingBottom: 30,
+  },
+
+  // Header
+
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 24,
+  },
+
+  headerBtn: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    borderWidth: 1.5,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  headerBtnSpacer: {
+    width: 42,
+  },
+
+  headerTitle: {
+    fontSize: 24,
+    fontWeight: '700',
+  },
+
+  // Avatar
+
+  avatarSection: {
+    alignItems: 'center',
+    marginBottom: 8,
   },
 
   imageContainer: {
     alignItems: 'center',
-    marginTop: 10,
+    justifyContent: 'center',
   },
 
   avatar: {
     width: 120,
     height: 120,
     borderRadius: 60,
+    borderWidth: 3,
   },
 
   placeholder: {
     width: 120,
     height: 120,
     borderRadius: 60,
-    borderWidth: 2,
+    borderWidth: 3,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+
+  cameraBadge: {
+    position: 'absolute',
+    right: 0,
+    bottom: 4,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 3,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  nameText: {
+    fontSize: 22,
+    fontWeight: '700',
+    marginTop: 14,
   },
 
   uploadText: {
     textAlign: 'center',
-    marginTop: 10,
-    marginBottom: 20,
+    marginTop: 4,
+    fontSize: 13,
+    opacity: 0.6,
   },
 
+  // Fields
+
   label: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '600',
     marginBottom: 8,
-    marginTop: 15,
+    marginTop: 18,
+    marginLeft: 2,
+  },
+
+  inputBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    minHeight: 56,
   },
 
   input: {
-    borderWidth: 2,
-    borderRadius: 12,
-    paddingHorizontal: 15,
-    height: 55,
+    flex: 1,
     fontSize: 16,
+    marginLeft: 10,
   },
 
   genderRow: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
-    marginTop: 10,
+    gap: 12,
   },
 
   genderBtn: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: 56,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+  },
+
+  genderText: {
+    flex: 1,
+    marginLeft: 8,
+    fontSize: 16,
+    fontWeight: '600',
+  },
+
+  // Footer
+
+  footer: {
+    flexDirection: 'row',
+    gap: 12,
+    paddingHorizontal: 20,
+    paddingTop: 14,
+    paddingBottom: Platform.OS === 'ios' ? 30 : 18,
+    borderTopWidth: 1,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
   },
 
   saveBtn: {
     height: 55,
-    borderRadius: 12,
+    borderRadius: 14,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 20,
-  },
-
-  saveText: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: '700',
-  },
-
-  buttonRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 20,
   },
 
   rowButton: {
     flex: 1,
-    marginHorizontal: 5,
   },
 
-  saveBtn: {
-    height: 55,
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
+  saveMain: {
+    flex: 1.4,
   },
 
   saveText: {

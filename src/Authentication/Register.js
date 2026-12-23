@@ -9,6 +9,9 @@ import {
   Image,
   ScrollView,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
+   ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemeContext } from '../Theme/ThemeContext';
@@ -21,198 +24,619 @@ const Register = ({ navigation }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [errors, setErrors] = useState({});
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const validateEmail = email => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const [errors, setErrors] = useState({});
+
+  const [loading, setLoading] = useState(false);
+
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] =
+    useState(false);
+
+  const validateEmail = email =>
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
   const handleRegister = async () => {
-    console.log('HANDLE REGISTER STARTED');
-
     let newErrors = {};
 
-    if (!phoneNumber) newErrors.phoneNumber = 'Phone number is required';
-    if (!email) newErrors.email = 'Email is required';
-    else if (!validateEmail(email)) newErrors.email = 'Invalid email format';
-    if (!password) newErrors.password = 'Password is required';
-    else if (password.length < 6)
-      newErrors.password = 'Minimum 6 characters required';
-    if (confirmPassword !== password)
+    if (!phoneNumber.trim()) {
+      newErrors.phoneNumber = 'Phone number is required';
+    }
+
+    if (!email.trim()) {
+      newErrors.email = 'Email is required';
+    } else if (!validateEmail(email.trim())) {
+      newErrors.email = 'Please enter a valid email address';
+    }
+
+    if (!password) {
+      newErrors.password = 'Password is required';
+    } else if (password.length < 6) {
+      newErrors.password =
+        'Password must contain at least 6 characters';
+    }
+
+    if (!confirmPassword) {
+      newErrors.confirmPassword =
+        'Please confirm your password';
+    } else if (confirmPassword !== password) {
       newErrors.confirmPassword = 'Passwords do not match';
+    }
+
+    setErrors(newErrors);
 
     if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
       return;
     }
 
-    try {
-      const response = await registerUser({
-        phoneNumber,
-        email,
-        password,
-        role: 'USER',
-      });
+   try {
+  setLoading(true);
 
-      console.log('FULL RESPONSE OBJECT ', response);
-      console.log('SUCCESS ', response?.success);
-      console.log('MESSAGE ', response?.message);
-      console.log('DATA ', response?.data);
+  console.log('HANDLE REGISTER STARTED');
 
-      if (response?.success) {
-        setEmail(response?.data);
-        navigation.navigate('OtpScreen', { email });
-      } else {
-        Alert.alert('Error', response?.message || 'Registration failed');
-      }
-    } catch (error) {
-      console.log('ERROR OBJECT ', error);
-      console.log('ERROR RESPONSE ', error?.response);
-      console.log('ERROR DATA ', error?.response?.data);
+  const response = await registerUser({
+    phoneNumber: phoneNumber.trim(),
+    email: email.trim(),
+    password,
+    role: 'USER',
+  });
 
-      Alert.alert(
-        'Error',
-        error?.response?.data?.message || 'Registration Failed',
-      );
-    }
+  console.log('FULL RESPONSE OBJECT:', response);
+  console.log('SUCCESS:', response?.success);
+  console.log('MESSAGE:', response?.message);
+  console.log('DATA:', response?.data);
+
+  if (response?.success) {
+    navigation.navigate('OtpScreen', {
+      email: email.trim(),
+    });
+  } else {
+    Alert.alert(
+      'Registration Failed',
+      response?.message || 'Unable to create your account.',
+    );
+  }
+} catch (error) {
+  console.log('ERROR OBJECT:', error);
+  console.log('ERROR RESPONSE:', error?.response);
+  console.log(
+    'ERROR DATA:',
+    error?.response?.data,
+  );
+
+  Alert.alert(
+    'Registration Failed',
+    error?.response?.data?.message ||
+      error?.message ||
+      'Something went wrong. Please try again.',
+  );
+} finally {
+  setLoading(false);
+}
+  };
+
+  const renderInput = ({
+    icon,
+    placeholder,
+    value,
+    onChangeText,
+    keyboardType,
+    secureTextEntry,
+    showPasswordToggle,
+    onTogglePassword,
+    error,
+    autoCapitalize = 'none',
+  }) => {
+    return (
+      <View style={styles.fieldWrapper}>
+        <View
+          style={[
+            styles.inputContainer,
+            {
+              backgroundColor:
+                theme.card || theme.surface || theme.background,
+              borderColor: error
+                ? '#EF4444'
+                : theme.border || `${theme.primary}45`,
+            },
+          ]}
+        >
+          <Icon
+            name={icon}
+            size={21}
+            color={
+              error
+                ? '#EF4444'
+                : theme.primary
+            }
+            style={styles.inputIcon}
+          />
+
+          <TextInput
+            style={[
+              styles.input,
+              { color: theme.text },
+            ]}
+            placeholder={placeholder}
+            placeholderTextColor={
+              theme.secondaryText || '#999'
+            }
+            keyboardType={keyboardType}
+            value={value}
+            onChangeText={onChangeText}
+            secureTextEntry={secureTextEntry}
+            autoCapitalize={autoCapitalize}
+            autoCorrect={false}
+          />
+
+          {showPasswordToggle && (
+            <TouchableOpacity
+              style={styles.eyeButton}
+              activeOpacity={0.7}
+              onPress={onTogglePassword}
+            >
+              <Icon
+                name={
+                  secureTextEntry
+                    ? 'eye-outline'
+                    : 'eye-off-outline'
+                }
+                size={22}
+                color={theme.primary}
+              />
+            </TouchableOpacity>
+          )}
+        </View>
+
+        {error && (
+          <View style={styles.errorContainer}>
+            <Icon
+              name="alert-circle-outline"
+              size={15}
+              color="#EF4444"
+            />
+
+            <Text style={styles.error}>
+              {error}
+            </Text>
+          </View>
+        )}
+      </View>
+    );
   };
 
   return (
     <SafeAreaView
-      style={[styles.container, { backgroundColor: theme.background }]}
+      style={[
+        styles.container,
+        { backgroundColor: theme.background },
+      ]}
     >
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        <View style={styles.content}>
-          <Image
-            source={require('../assets/logo.png')}
-            style={styles.logo}
-            resizeMode="contain"
-          />
+      <KeyboardAvoidingView
+        style={styles.keyboardContainer}
+        behavior={
+          Platform.OS === 'ios'
+            ? 'padding'
+            : undefined
+        }
+      >
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.scrollContent}
+        >
+          <View style={styles.content}>
 
-          <Text style={[styles.title, { color: theme.primary }]}>
-            Create an Account
-          </Text>
-
-          <View style={styles.inputContainer}>
-            <TextInput
-              style={styles.input}
-              placeholder="Phone Number"
-              keyboardType="phone-pad"
-              value={phoneNumber}
-              onChangeText={setPhoneNumber}
-            />
-          </View>
-
-          {errors.phoneNumber && (
-            <Text style={styles.error}>{errors.phoneNumber}</Text>
-          )}
-
-          <View style={styles.inputContainer}>
-            <TextInput
-              style={styles.input}
-              placeholder="Email"
-              keyboardType="email-address"
-              value={email}
-              onChangeText={setEmail}
-            />
-          </View>
-
-          {errors.email && <Text style={styles.error}>{errors.email}</Text>}
-
-          <View style={styles.inputContainer}>
-            <TextInput
-              style={styles.input}
-              placeholder="Password"
-              secureTextEntry={!showPassword}
-              value={password}
-              onChangeText={setPassword}
-            />
-
-            <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-              <Icon
-                name={showPassword ? 'eye-off' : 'eye'}
-                size={22}
-                color="#00bf63"
+            {/* Logo */}
+            <View style={styles.logoContainer}>
+              <Image
+                source={require('../assets/logo2.png')}
+                style={styles.logo}
+                resizeMode="contain"
               />
-            </TouchableOpacity>
+            </View>
+
+            {/* Heading */}
+            <View style={styles.headingContainer}>
+              <Text
+                style={[
+                  styles.title,
+                  { color: theme.text },
+                ]}
+              >
+                Create your account
+              </Text>
+
+              <Text
+                style={[
+                  styles.subtitle,
+                  {
+                    color:
+                      theme.secondaryText || '#777',
+                  },
+                ]}
+              >
+                Sign up to get started with your account
+              </Text>
+            </View>
+
+            {/* Form */}
+            <View style={styles.form}>
+
+              {renderInput({
+                icon: 'call-outline',
+                placeholder: 'Phone Number',
+                value: phoneNumber,
+                onChangeText: text => {
+                  setPhoneNumber(text);
+                  if (errors.phoneNumber) {
+                    setErrors(prev => ({
+                      ...prev,
+                      phoneNumber: '',
+                    }));
+                  }
+                },
+                keyboardType: 'phone-pad',
+                error: errors.phoneNumber,
+                autoCapitalize: 'none',
+              })}
+
+              {renderInput({
+                icon: 'mail-outline',
+                placeholder: 'Email Address',
+                value: email,
+                onChangeText: text => {
+                  setEmail(text);
+                  if (errors.email) {
+                    setErrors(prev => ({
+                      ...prev,
+                      email: '',
+                    }));
+                  }
+                },
+                keyboardType: 'email-address',
+                error: errors.email,
+                autoCapitalize: 'none',
+              })}
+
+              {renderInput({
+                icon: 'lock-closed-outline',
+                placeholder: 'Password',
+                value: password,
+                onChangeText: text => {
+                  setPassword(text);
+                  if (errors.password) {
+                    setErrors(prev => ({
+                      ...prev,
+                      password: '',
+                    }));
+                  }
+                },
+                secureTextEntry: !showPassword,
+                showPasswordToggle: true,
+                onTogglePassword: () =>
+                  setShowPassword(prev => !prev),
+                error: errors.password,
+                autoCapitalize: 'none',
+              })}
+
+              {renderInput({
+                icon: 'shield-checkmark-outline',
+                placeholder: 'Confirm Password',
+                value: confirmPassword,
+                onChangeText: text => {
+                  setConfirmPassword(text);
+                  if (errors.confirmPassword) {
+                    setErrors(prev => ({
+                      ...prev,
+                      confirmPassword: '',
+                    }));
+                  }
+                },
+                secureTextEntry:
+                  !showConfirmPassword,
+                showPasswordToggle: true,
+                onTogglePassword: () =>
+                  setShowConfirmPassword(
+                    prev => !prev,
+                  ),
+                error: errors.confirmPassword,
+                autoCapitalize: 'none',
+              })}
+
+              {/* Password Hint */}
+              <View
+                style={[
+                  styles.passwordHint,
+                  {
+                    backgroundColor:
+                      `${theme.primary}10`,
+                  },
+                ]}
+              >
+                <Icon
+                  name="information-circle-outline"
+                  size={17}
+                  color={theme.primary}
+                />
+
+                <Text
+                  style={[
+                    styles.passwordHintText,
+                    {
+                      color:
+                        theme.secondaryText ||
+                        '#777',
+                    },
+                  ]}
+                >
+                  Password must contain at least 6
+                  characters.
+                </Text>
+              </View>
+
+             {/* Sign Up Button */}
+<TouchableOpacity
+  activeOpacity={0.85}
+  style={[
+    styles.button,
+    {
+      backgroundColor: theme.primary,
+    },
+    loading && { opacity: 0.7 },
+  ]}
+  onPress={handleRegister}
+  disabled={loading}
+>
+  {loading ? (
+    <>
+      <ActivityIndicator
+        size="small"
+        color={theme.buttonText || '#FFFFFF'}
+      />
+
+      <Text
+        style={[
+          styles.buttonText,
+          {
+            color: theme.buttonText || '#FFFFFF',
+            marginLeft: 10,
+          },
+        ]}
+      >
+        Creating Account...
+      </Text>
+    </>
+  ) : (
+    <>
+      <Text
+        style={[
+          styles.buttonText,
+          {
+            color: theme.buttonText || '#FFFFFF',
+          },
+        ]}
+      >
+        CREATE ACCOUNT
+      </Text>
+
+      <Icon
+        name="arrow-forward"
+        size={20}
+        color={theme.buttonText || '#FFFFFF'}
+      />
+    </>
+  )}
+</TouchableOpacity>
+              {/* Login */}
+              <View style={styles.loginContainer}>
+                <Text
+                  style={[
+                    styles.loginText,
+                    {
+                      color:
+                        theme.secondaryText ||
+                        '#777',
+                    },
+                  ]}
+                >
+                  Already have an account?
+                </Text>
+
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  onPress={() =>
+                    navigation.navigate('Login')
+                  }
+                >
+                  <Text
+                    style={[
+                      styles.loginLink,
+                      {
+                        color:
+                          theme.primary,
+                      },
+                    ]}
+                  >
+                    {' '}
+                    Sign In
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
+            </View>
           </View>
-
-          {errors.password && (
-            <Text style={styles.error}>{errors.password}</Text>
-          )}
-
-          <View style={styles.inputContainer}>
-            <TextInput
-              style={styles.input}
-              placeholder="Confirm Password"
-              secureTextEntry={!showConfirmPassword}
-              value={confirmPassword}
-              onChangeText={setConfirmPassword}
-            />
-
-            <TouchableOpacity
-              onPress={() => setShowConfirmPassword(!showConfirmPassword)}
-            >
-              <Icon
-                name={showConfirmPassword ? 'eye-off' : 'eye'}
-                size={22}
-                color="#00bf63"
-              />
-            </TouchableOpacity>
-          </View>
-
-          {errors.confirmPassword && (
-            <Text style={styles.error}>{errors.confirmPassword}</Text>
-          )}
-
-          <TouchableOpacity
-            style={[styles.button, { backgroundColor: theme.primary }]}
-            onPress={handleRegister}
-          >
-            <Text style={styles.buttonText}>SIGN UP</Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };
 
-export default Register;
-
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  scrollContent: { flexGrow: 1, justifyContent: 'center' },
-  content: { padding: 20 },
-  logo: { width: 200, height: 80, alignSelf: 'center', marginBottom: 20 },
-  title: { fontSize: 22, fontWeight: 'bold', marginBottom: 20 },
+  container: {
+    flex: 1,
+  },
+
+  keyboardContainer: {
+    flex: 1,
+  },
+
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: 30,
+  },
+
+  content: {
+    paddingHorizontal: 22,
+    paddingTop: 20,
+  },
+
+  /* Logo */
+  logoContainer: {
+    alignItems: 'center',
+    marginBottom: 22,
+  },
+
+  logo: {
+    width: 170,
+    height: 75,
+  },
+
+  /* Heading */
+  headingContainer: {
+    marginBottom: 28,
+  },
+
+  title: {
+    fontSize: 28,
+    fontWeight: '800',
+    letterSpacing: -0.5,
+    marginBottom: 7,
+  },
+
+  subtitle: {
+    fontSize: 14,
+    lineHeight: 21,
+  },
+
+  /* Form */
+  form: {
+    width: '100%',
+  },
+
+  fieldWrapper: {
+    marginBottom: 15,
+  },
+
   inputContainer: {
+    minHeight: 57,
+    borderWidth: 1,
+    borderRadius: 15,
+
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#00bf63',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    marginBottom: 10,
+
+    paddingHorizontal: 14,
+  },
+
+  inputIcon: {
+    marginRight: 10,
   },
 
   input: {
     flex: 1,
-    paddingVertical: 12,
-    fontSize: 16,
+    fontSize: 15,
+    minHeight: 55,
+    paddingVertical: 0,
   },
-  button: {
-    padding: 15,
-    borderRadius: 8,
+
+  eyeButton: {
+    width: 40,
+    height: 45,
     alignItems: 'center',
-    marginTop: 10,
+    justifyContent: 'center',
+    marginRight: -6,
   },
-  buttonText: {
-    color: '#fff',
-    fontWeight: 'bold',
-    fontSize: 16,
+
+  /* Errors */
+  errorContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 6,
+    paddingHorizontal: 4,
   },
+
   error: {
-    color: 'red',
-    marginBottom: 10,
+    color: '#EF4444',
+    fontSize: 12,
+    marginLeft: 5,
+  },
+
+  /* Password Hint */
+  passwordHint: {
+    flexDirection: 'row',
+    alignItems: 'center',
+
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+
+    marginTop: 1,
+    marginBottom: 18,
+  },
+
+  passwordHintText: {
+    flex: 1,
+    fontSize: 11.5,
+    marginLeft: 7,
+    lineHeight: 17,
+  },
+
+  /* Button */
+  button: {
+    minHeight: 56,
+    borderRadius: 15,
+
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+
+    paddingHorizontal: 20,
+
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+
+  buttonText: {
+    fontSize: 15,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+    marginRight: 10,
+  },
+
+  /* Login */
+  loginContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+
+    marginTop: 25,
+  },
+
+  loginText: {
+    fontSize: 13,
+  },
+
+  loginLink: {
+    fontSize: 13,
+    fontWeight: '800',
   },
 });
+
+export default Register;
